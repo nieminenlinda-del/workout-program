@@ -165,13 +165,14 @@ export function attachWarmups<T extends SeedSet | LoggedSet>(sets: T[], kind: Wa
 }
 
 /** Rebuild unused warmup ladders from current work-set W (keeps logged warmups). */
-export function refreshDraftWarmups<T extends { exercise_id: ExerciseId; sets: LoggedSet[] }>(
-  lifts: T[],
-): T[] {
+export function refreshDraftWarmups<
+  T extends { exercise_id: ExerciseId; sets: LoggedSet[]; keep_warmups?: boolean },
+>(lifts: T[]): T[] {
   return lifts.map((lift) => ({
     ...lift,
-    sets: backoffOnly(lift.sets)
-      ? lift.sets
-      : attachWarmups(lift.sets, warmupKindFor(lift.exercise_id)),
+    sets:
+      lift.keep_warmups || backoffOnly(lift.sets)
+        ? lift.sets
+        : attachWarmups(lift.sets, warmupKindFor(lift.exercise_id)),
   }));
 }

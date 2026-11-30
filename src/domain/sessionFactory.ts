@@ -50,6 +50,7 @@ export function liftsFromTemplate(
       ...(s.weight_label ? { weight_label: s.weight_label } : {}),
       ...(s.open_load ? { open_load: true } : {}),
     }));
+    const fixedWarmups = Boolean(slot.skipWarmup && slot.sets.some((set) => set.warmup));
     return {
       name: slot.displayName ?? meta.name,
       style: meta.style,
@@ -57,6 +58,7 @@ export function liftsFromTemplate(
       slot_id: slot.slot_id,
       equipment: exerciseEquipment(slot.exercise_id),
       ...(slot.counts_toward_tm === false ? { counts_toward_tm: false as const } : {}),
+      ...(fixedWarmups ? { keep_warmups: true as const } : {}),
       ...(isBarbellSquat(slot.exercise_id) ? { bar_position: 'low_bar' as const } : {}),
       sets: slot.skipWarmup ? sets : attachWarmups(sets, warmupKindFor(slot.exercise_id)),
     };

@@ -176,6 +176,7 @@ function asLift(value: unknown, label: string): LoggedLift {
   if (row.counts_toward_tm === false) lift.counts_toward_tm = false;
   if (row.manual === true) lift.manual = true;
   if (row.each_side === true) lift.each_side = true;
+  if (row.keep_warmups === true) lift.keep_warmups = true;
   const vbt = asVbt(row.vbt);
   if (vbt) lift.vbt = vbt;
   return lift;

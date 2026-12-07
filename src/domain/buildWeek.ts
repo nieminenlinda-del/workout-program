@@ -2,14 +2,22 @@ import type { DayTemplate, SeedSet, TemplateSlot } from '../data/templates';
 import type { CanonicalTemplateDay } from '../types/session';
 
 /**
- * Build week after the transition week. Only these dates, and only the
+ * Build weeks after the transition week. Only these dates, and only the
  * letter that belongs to that date. Logged sessions are not rewritten.
+ * 14–18 Dec is not in this table.
  */
-const BUILD_DAY: Record<string, CanonicalTemplateDay> = {
+const BUILD_WEEK_OF_30_NOV: Record<string, CanonicalTemplateDay> = {
   '2026-11-30': 'A',
   '2026-12-01': 'B',
   '2026-12-03': 'C',
   '2026-12-04': 'D',
+};
+
+const BUILD_WEEK_OF_7_DEC: Record<string, CanonicalTemplateDay> = {
+  '2026-12-07': 'A',
+  '2026-12-08': 'B',
+  '2026-12-10': 'C',
+  '2026-12-11': 'D',
 };
 
 const T1_REST = 180;
@@ -17,17 +25,50 @@ const ACC_REST = 90;
 const CORE_REST = 60;
 
 export function isBuildWeekDay(asOf: string, day: CanonicalTemplateDay): boolean {
-  return BUILD_DAY[asOf.slice(0, 10)] === day;
+  const date = asOf.slice(0, 10);
+  return BUILD_WEEK_OF_30_NOV[date] === day || BUILD_WEEK_OF_7_DEC[date] === day;
 }
 
-export function buildWeekTemplate(template: DayTemplate): DayTemplate {
-  if (template.id === 'A') return dayA(template);
-  if (template.id === 'B') return dayB(template);
-  if (template.id === 'C') return dayC(template);
+export function buildWeekTemplate(template: DayTemplate, asOf: string): DayTemplate {
+  if (BUILD_WEEK_OF_7_DEC[asOf.slice(0, 10)] === template.id) return weekOf7Dec(template);
+  return weekOf30Nov(template);
+}
+
+function weekOf30Nov(template: DayTemplate): DayTemplate {
+  if (template.id === 'A') {
+    return dayA(template, 55, 'Warm-ups 20×5, 25×5, 35×3, 45×2. Belt on work sets. Knee sleeves.');
+  }
+  if (template.id === 'B') {
+    return dayB(template, 45, undefined, 'Pins a notch or two higher than last week.');
+  }
+  if (template.id === 'C') {
+    return dayC(template, 62.5, 'Warm-ups 20 / 40 / 50 / 60. Belt on the last set or two.');
+  }
   return dayD(template);
 }
 
-function dayA(template: DayTemplate): DayTemplate {
+function weekOf7Dec(template: DayTemplate): DayTemplate {
+  if (template.id === 'A') {
+    return dayA(
+      template,
+      52.5,
+      'Warm-ups 20×5, 25×5, 35×3, 45×2. Belt on work sets. Knee sleeves. Narrower stance; rack if hips lead.',
+    );
+  }
+  if (template.id === 'B') {
+    return dayB(template, 47.5, 'Slightly wider grip; safety pins in.', 'Pins ~15–20 cm above chest.');
+  }
+  if (template.id === 'C') {
+    return dayC(
+      template,
+      65,
+      "Warm-ups 20 / 40 / 50 / 60. First set may be beltless, belt on the last set or two. If last week's top set felt > RPE 7, use 62.5.",
+    );
+  }
+  return dayD(template);
+}
+
+function dayA(template: DayTemplate, squatKg: number, squatNote: string): DayTemplate {
   return {
     ...template,
     title: 'Squat day',
@@ -39,14 +80,14 @@ function dayA(template: DayTemplate): DayTemplate {
         exercise_id: 'squat_low_bar',
         alternatives: [],
         displayName: 'Low-bar squat',
-        note: 'Warm-ups 20×5, 25×5, 35×3, 45×2. Belt on work sets. Knee sleeves.',
+        note: squatNote,
         skipWarmup: true,
         sets: [
           warm(20, 5),
           warm(25, 5),
           warm(35, 3),
           warm(45, 2),
-          ...workSets(3, 55, 5, T1_REST),
+          ...workSets(3, squatKg, 5, T1_REST),
         ],
       },
       slot({
@@ -88,7 +129,7 @@ function dayA(template: DayTemplate): DayTemplate {
   };
 }
 
-function dayB(template: DayTemplate): DayTemplate {
+function dayB(template: DayTemplate, pinKg: number, benchNote: string | undefined, pinNote: string): DayTemplate {
   return {
     ...template,
     title: 'Bench day',
@@ -99,6 +140,7 @@ function dayB(template: DayTemplate): DayTemplate {
         role: 'T1',
         exercise_id: 'bench_regular',
         displayName: 'Bench press',
+        ...(benchNote ? { note: benchNote } : {}),
         weight_kg: 47.5,
         reps: 4,
         sets: 3,
@@ -121,8 +163,8 @@ function dayB(template: DayTemplate): DayTemplate {
         role: 'accessory',
         exercise_id: 'bench_pin',
         displayName: 'Pin press',
-        note: 'Pins a notch or two higher than last week.',
-        weight_kg: 45,
+        note: pinNote,
+        weight_kg: pinKg,
         reps: 3,
         sets: 3,
         rest_sec: T1_REST,
@@ -132,7 +174,7 @@ function dayB(template: DayTemplate): DayTemplate {
   };
 }
 
-function dayC(template: DayTemplate): DayTemplate {
+function dayC(template: DayTemplate, deadliftKg: number, deadliftNote: string): DayTemplate {
   return {
     ...template,
     title: 'Deadlift day',
@@ -144,14 +186,14 @@ function dayC(template: DayTemplate): DayTemplate {
         exercise_id: 'deadlift_conventional',
         alternatives: [],
         displayName: 'Conventional deadlift',
-        note: 'Warm-ups 20 / 40 / 50 / 60. Belt on the last set or two.',
+        note: deadliftNote,
         skipWarmup: true,
         sets: [
           warm(20, 5),
           warm(40, 5),
           warm(50, 3),
           warm(60, 2),
-          ...workSets(3, 62.5, 5, T1_REST),
+          ...workSets(3, deadliftKg, 5, T1_REST),
         ],
       },
       slot({

@@ -221,7 +221,7 @@ export function t1PrescriptionFor(
  * Block C week 1 replaces the whole day with the return template.
  * Block C week 2 replaces the whole day with the C2 template.
  * 24, 26, and 27 Nov 2026 use the transition-week template. Tue 24 replaces Day B.
- * 30 Nov–4 Dec 2026 is the build week. Only that day’s letter is replaced.
+ * 30 Nov–4 Dec 2026 and 7–11 Dec 2026 are build weeks. Only that day’s letter is replaced.
  */
 export function applyProgramWeek(
   template: DayTemplate,
@@ -234,7 +234,7 @@ export function applyProgramWeek(
   if (isC1ReturnWeek(asOf)) return c1ReturnTemplateFor(template.id);
   if (isC2Week(asOf)) return c2TemplateFor(template.id);
   if (isTransitionLoadDay(asOf, template.id)) return blankTransitionTemplate(template);
-  if (isBuildWeekDay(asOf, template.id)) return buildWeekTemplate(template);
+  if (isBuildWeekDay(asOf, template.id)) return buildWeekTemplate(template, asOf);
 
   const rx = t1PrescriptionFor(template.id, asOf);
   if (!rx) return template;

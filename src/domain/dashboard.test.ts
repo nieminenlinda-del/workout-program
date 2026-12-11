@@ -242,7 +242,7 @@ describe('tested maxes, goals, and the dashboard calendar', () => {
     expect(testWeekRole(TEST_BACKUP_DATE)).toBeNull();
     expect(testWeekRole('2026-11-20')).toBe('test');
     const weeks = dashboardTimeline('2026-10-20');
-    expect(weeks.map((week) => week.id)).toEqual(['B1', 'B2', 'B3', 'B4', 'C1', 'C2', 'Test', 'Next']);
+    expect(weeks.map((week) => week.id)).toEqual(['B1', 'B2', 'B3', 'B4', 'C1', 'C2', 'Test', 'Taper', 'Next']);
     expect(weeks.find((week) => week.id === 'B3')?.badge).toBe('This week');
     expect(weeks.find((week) => week.id === 'B4')?.badge).toBe('Recovery');
     const test = weeks.find((week) => week.id === 'Test');

@@ -4,7 +4,7 @@ import type { CanonicalTemplateDay } from '../types/session';
 /**
  * Build weeks after the transition week. Only these dates, and only the
  * letter that belongs to that date. Logged sessions are not rewritten.
- * 14–18 Dec is not in this table.
+ * 14–18 Dec is the taper week in taperWeek.ts, not this table.
  */
 const BUILD_WEEK_OF_30_NOV: Record<string, CanonicalTemplateDay> = {
   '2026-11-30': 'A',

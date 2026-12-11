@@ -10,6 +10,7 @@ import type {
 import { DEFAULT_READINESS } from '../types/session';
 import { dayTemplateForDate, isC1ReturnWeek, isC2Week, isRecoveryWeek } from './programWeek';
 import { testWeekRole } from './testWeek';
+import { isTaperLoadDay } from './taperWeek';
 import { canonicalTemplateDay, todayIsoDate } from './templateDay';
 import { withComputedLight } from './readiness';
 import { attachWarmups, warmupKindFor } from './warmupLadder';
@@ -80,7 +81,11 @@ export function createDraftSession(
     pain_flag: false,
     pain_note: '',
     notes: '',
-    ...(isRecoveryWeek(date) || isC1ReturnWeek(date) || isC2Week(date) || isTestWeekTrainingDay(date)
+    ...(isRecoveryWeek(date) ||
+    isC1ReturnWeek(date) ||
+    isC2Week(date) ||
+    isTestWeekTrainingDay(date) ||
+    isTaperLoadDay(date)
       ? { counts_toward_tm: false as const }
       : {}),
     status: 'draft',

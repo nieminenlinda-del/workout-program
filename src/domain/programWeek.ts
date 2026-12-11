@@ -36,6 +36,7 @@ import { c2TemplateFor } from './c2Week';
 import { recoveryTemplateFor } from './recoveryWeek';
 import { blankTransitionTemplate, isTransitionLoadDay } from './transitionWeek';
 import { buildWeekTemplate, isBuildWeekDay } from './buildWeek';
+import { isTaperWeekDay, taperWeekTemplate } from './taperWeek';
 import { calendarYmd } from './lastPerformance';
 import { isProgressionFrozen } from './testWeek';
 
@@ -222,6 +223,8 @@ export function t1PrescriptionFor(
  * Block C week 2 replaces the whole day with the C2 template.
  * 24, 26, and 27 Nov 2026 use the transition-week template. Tue 24 replaces Day B.
  * 30 Nov–4 Dec 2026 and 7–11 Dec 2026 are build weeks. Only that day’s letter is replaced.
+ * 14–19 Dec 2026 is the taper and 1RM test. Mon and Tue replace that day’s letter.
+ * Wed and Thu are rest. Fri and the Sat backup replace every letter with the test.
  */
 export function applyProgramWeek(
   template: DayTemplate,
@@ -235,6 +238,7 @@ export function applyProgramWeek(
   if (isC2Week(asOf)) return c2TemplateFor(template.id);
   if (isTransitionLoadDay(asOf, template.id)) return blankTransitionTemplate(template);
   if (isBuildWeekDay(asOf, template.id)) return buildWeekTemplate(template, asOf);
+  if (isTaperWeekDay(asOf, template.id)) return taperWeekTemplate(template, asOf);
 
   const rx = t1PrescriptionFor(template.id, asOf);
   if (!rx) return template;

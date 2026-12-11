@@ -311,7 +311,7 @@ export function WorkoutScreen({
                           {set.weight_label
                             ? `${set.weight_label} kg × ${set.reps}${set.amrap ? '+' : ''}`
                             : formatPlanLoad(set, timed, assisted)}
-                          <em> @ {formatShownRpe(set)} RPE</em>
+                          {formatShownRpe(set) ? <em> @ {formatShownRpe(set)} RPE</em> : null}
                           {lift.each_side ? ' each side' : ''}
                         </span>
                       )}

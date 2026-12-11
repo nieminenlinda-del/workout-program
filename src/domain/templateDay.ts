@@ -29,6 +29,9 @@ export const TEMPLATE_DAY_DATE_OVERRIDE: Readonly<Record<string, CanonicalTempla
   // Block B week 4: Monday 26 Oct is walk-only after the 22 Oct back strain.
   // Rest, not a missed Day A. Tue/Thu/Fri stay the recovery sessions.
   '2026-10-26': 'rest',
+  // Taper week: Wed 16 and Thu 17 Dec 2026 are rest. Fri 18 stays Day D (the 1RM test).
+  '2026-12-16': 'rest',
+  '2026-12-17': 'rest',
 };
 
 const LETTER_BY_UTC_WEEKDAY: Record<number, CanonicalTemplateDay | undefined> = {

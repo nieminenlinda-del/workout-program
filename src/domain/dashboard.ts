@@ -9,6 +9,12 @@ import { calendarYmd, isLoggedWorkSet } from './lastPerformance';
 import { isWarmupSet } from './sets';
 import { addCalendarDays, mondayOnOrBefore, testWeekRole } from './testWeek';
 import { calendarTemplateDay, canonicalTemplateDay } from './templateDay';
+import {
+  TAPER_BACKUP_DATE,
+  TAPER_TEST_DATE,
+  TAPER_WEEK_START,
+  taperCalloutLines,
+} from './taperWeek';
 import { getMesocycleContext } from './phase2Calendar';
 import { previewPhaseLabel } from './blockPreview';
 import {
@@ -295,6 +301,7 @@ export function sessionCompletion(
   const days: Record<CanonicalTemplateDay, boolean> = { A: false, B: false, C: false, D: false };
   const rest: Record<CanonicalTemplateDay, boolean> = { A: false, B: false, C: false, D: false };
   if (isRecoveryWeek(weekMonday)) rest.A = true;
+  if (weekMonday === TAPER_WEEK_START) rest.C = true;
   for (const session of sessionsInWeek(logs, weekMonday)) {
     days[canonicalTemplateDay(session.template_day)] = true;
   }
@@ -474,8 +481,9 @@ export function thisWeekTargets(asOf: string): WeekTargetDay[] {
   const days: WeekTargetDay[] = [];
   for (let i = 0; i < 7; i += 1) {
     const date = addCalendarDays(week, i);
-    if (date === TEST_BACKUP_DATE) continue;
-    const isTest = date === TEST_DAY || testWeekRole(date) === 'test';
+    if (date === TEST_BACKUP_DATE || date === TAPER_BACKUP_DATE) continue;
+    const taperTest = date === TAPER_TEST_DATE;
+    const isTest = date === TEST_DAY || testWeekRole(date) === 'test' || taperTest;
     const mapped = calendarTemplateDay(date);
     if (!isTest && mapped === 'rest') {
       if (isRecoveryWeek(date)) {
@@ -485,6 +493,16 @@ export function thisWeekTargets(asOf: string): WeekTargetDay[] {
           lines: [],
           note: RECOVERY_DAILY_NOTE,
         });
+      } else {
+        const taperNote = taperCalloutLines(date, 'A').join(' ');
+        if (taperNote) {
+          days.push({
+            date,
+            heading: `${weekdayName(date)} ${dayMonth(date)} · rest`,
+            lines: [],
+            note: taperNote,
+          });
+        }
       }
       continue;
     }
@@ -493,6 +511,7 @@ export function thisWeekTargets(asOf: string): WeekTargetDay[] {
     const returning = isC1ReturnWeek(date);
     const c2 = isC2Week(date);
     const role = testWeekRole(date);
+    const taperNote = taperCalloutLines(date, isTest ? 'A' : mapped === 'rest' ? 'A' : mapped).join(' ');
     const lines = template.slots
       .filter((slot) => recovery || returning || slot.role === 'T1' || (c2 && slot.optional))
       .map((slot) => {
@@ -508,15 +527,17 @@ export function thisWeekTargets(asOf: string): WeekTargetDay[] {
       date,
       heading: `${weekdayName(date)} ${dayMonth(date)}`,
       lines,
-      ...(recovery
-        ? { note: RECOVERY_RULE }
-        : returning
-          ? { note: C1_RETURN_RULE }
-          : c2 || role === 'opener' || role === 'pull'
-            ? { note: C2_STOP_RULE }
-            : isTest
-              ? { note: `${C2_STOP_RULE} ${TEST_DAY_NOTES[1]}` }
-              : {}),
+      ...(taperNote
+        ? { note: taperNote }
+        : recovery
+          ? { note: RECOVERY_RULE }
+          : returning
+            ? { note: C1_RETURN_RULE }
+            : c2 || role === 'opener' || role === 'pull'
+              ? { note: C2_STOP_RULE }
+              : isTest
+                ? { note: `${C2_STOP_RULE} ${TEST_DAY_NOTES[1]}` }
+                : {}),
     });
   }
   return days;
@@ -591,6 +612,36 @@ function weekDays(start: string, asOf: string): TimelineDay[] {
   return days;
 }
 
+function taperTimelineWeek(today: string): TimelineWeek {
+  const start = TAPER_WEEK_START;
+  const end = '2026-12-20';
+  const current = today >= start && today <= end;
+  return {
+    id: 'Taper',
+    title: formatWeekRange(start, TAPER_TEST_DATE),
+    badge: current ? 'This week' : 'Taper',
+    badgeKind: current ? 'current' : 'plan',
+    note: 'No weight cut. Stop any lift if pain goes above 2/10.',
+    days: current ? taperWeekDays(today) : null,
+    lines: [
+      'Mon 14 Dec taper ~RPE 6 · squat 52.5 × 2 × 3, paused bench 45 × 1 then 42.5 × 2 × 2',
+      'Tue 15 Dec taper ~RPE 6 · deadlift 60 × 2 × 3, paused bench 42.5 × 1',
+      'Wed 16 Dec–Thu 17 Dec rest',
+      'Fri 18 Dec 3-lift 1RM · squat 60 / 65–67.5 / 70–72.5 · paused bench 52.5 / 55–57.5 / 57.5–60 · deadlift 70 / 75–77.5 / 80–85 · 3–5 min between attempts',
+      'Sat 19 Dec backup',
+    ],
+  };
+}
+
+function taperWeekDays(today: string): TimelineDay[] {
+  return weekDays(TAPER_WEEK_START, today).map((day, index) => {
+    const date = addCalendarDays(TAPER_WEEK_START, index);
+    if (date === today.slice(0, 10)) return day;
+    if (date === TAPER_TEST_DATE) return { ...day, kind: 'test' };
+    return day;
+  });
+}
+
 export function dashboardTimeline(asOf: string): TimelineWeek[] {
   const today = asOf.slice(0, 10);
   const weeks: TimelineWeek[] = [];
@@ -656,6 +707,7 @@ export function dashboardTimeline(asOf: string): TimelineWeek[] {
       index += 1;
     }
   }
+  weeks.push(taperTimelineWeek(today));
   weeks.push({
     id: 'Next',
     title: 'Next goal',

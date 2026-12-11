@@ -127,7 +127,8 @@ export function DashboardScreen({
         <p className="kicker">Plan</p>
         <h2>Through the test</h2>
         <p className="lede">
-          Weeks start Monday. Block A is finished. The backup Saturday and the December meets sit on this plan.
+          Weeks start Monday. Block A is finished. 14–18 Dec is the taper and the 3-lift 1RM test. Sat 19
+          Dec is the backup. No weight cut.
         </p>
         <ol className="dash-weeks">
           {timeline.map((week) => (
@@ -474,7 +475,7 @@ function EstimateCard({ lift, sessions }: { lift: CompetitionLift; sessions: rea
       <p className="dash-note">
         {marks
           ? `Tested ${kg1(tested)} · opener ${kg1(marks.opener)} · goal ${kg1(marks.goalLow)}–${kg1(marks.goalHigh)}`
-          : `Tested ${kg1(tested)}. Full three-lift test planned for ~mid-December (date TBD).`}
+          : `Tested ${kg1(tested)}. Full 3-lift 1RM test ${formatDayMonth('2026-12-18')}. Backup ${formatDayMonth('2026-12-19')}. No weight cut.`}
       </p>
     </article>
   );

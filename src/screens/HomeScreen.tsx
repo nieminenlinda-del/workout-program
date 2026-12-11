@@ -5,6 +5,7 @@ import { SessionBackupCard } from '../components/SessionBackupCard';
 import { DAY_TEMPLATES } from '../data/templates';
 import { trainingMaxesForBlock } from '../domain/cyclePlan';
 import { blockWeekContext, dayTemplateForDate, isC1ReturnWeek, isC2Week, isDeloadWeek, isRecoveryWeek } from '../domain/programWeek';
+import { isTaperWeek } from '../domain/taperWeek';
 import { C1_PICKER_NAMES } from '../domain/c1ReturnWeek';
 import { C2_PICKER_NAMES } from '../domain/c2Week';
 import { RECOVERY_PICKER_NAMES } from '../domain/recoveryWeek';
@@ -109,6 +110,7 @@ export function HomeScreen({
             title="Phase 2 calendar hook — engine not implemented"
           >
             Off-block · {meso.training_mode.replaceAll('_', ' ')}
+            {isTaperWeek(date) ? ' · taper' : ''}
           </p>
         )}
       </header>
@@ -161,7 +163,9 @@ export function HomeScreen({
         {planned.slots.length > 0 ? (
           <WorkoutPreview key={template.id} template={template} history={history} asOf={date} />
         ) : (
-          <p className="muted">Nothing to log. Walk only.</p>
+          <p className="muted">
+            {planned.focus === 'Taper week' ? 'Rest day. Nothing to log.' : 'Nothing to log. Walk only.'}
+          </p>
         )}
         {recoveryCard}
         {nov23FixPending(history) ? (

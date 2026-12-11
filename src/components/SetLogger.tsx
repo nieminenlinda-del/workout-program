@@ -76,7 +76,12 @@ export function SetLogger({
           {amrap ? ' · AMRAP' : ''}
         </p>
         <h2 className="sheet-title">{exerciseName}</h2>
-        <p className="sheet-plan">Plan {formatPlanLoad(initial, timed, assisted)}</p>
+        <p className="sheet-plan">
+          Plan{' '}
+          {initial.weight_label
+            ? `${initial.weight_label} kg × ${initial.reps}${initial.amrap ? '+' : ''}`
+            : formatPlanLoad(initial, timed, assisted)}
+        </p>
         <LastPerformanceHint performance={lastPerformance} />
 
         {equipment && equipmentOptions.length > 1 && onEquipment ? (

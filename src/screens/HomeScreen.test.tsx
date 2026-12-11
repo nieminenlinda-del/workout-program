@@ -295,7 +295,7 @@ describe('HomeScreen Mon 23 Nov fix', () => {
     expect(today.container.textContent).toContain('3 × 10 each side @ 7 RPE');
     expect(today.container.textContent).toContain('One-arm DB press');
     expect(today.container.textContent).toContain('2–3 sets each side');
-    expect(today.container.textContent).toContain('Build v14 · 7 Dec');
+    expect(today.container.textContent).toContain('Build v15 · 11 Dec');
     expect(today.container.querySelector('[data-testid="seed-nov23"]')?.textContent).toBe(
       'Add Mon 23 Nov to the log',
     );
@@ -324,5 +324,50 @@ describe('HomeScreen Mon 23 Nov fix', () => {
     );
     nodes.push(done);
     expect(done.container.querySelector('[data-testid="seed-nov23"]')).toBeNull();
+  });
+});
+
+describe('HomeScreen taper and 1RM week', () => {
+  const nodes: { root: Root; container: HTMLDivElement }[] = [];
+
+  beforeAll(() => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  });
+
+  afterEach(() => {
+    while (nodes.length) {
+      const node = nodes.pop();
+      if (node) unmount(node.root, node.container);
+    }
+  });
+
+  it('shows Mon 14 taper work and Fri 18 attempts', () => {
+    const monday = mount(<HomeScreen {...homeProps({ date: '2026-12-14', templateDay: 'A' })} />);
+    nodes.push(monday);
+    expect(monday.container.textContent).toContain('Squat + paused bench');
+    expect(monday.container.textContent).toContain('Taper week');
+    expect(monday.container.textContent).toContain('52.5 kg · 2 × 3');
+    expect(monday.container.textContent).toContain('45 kg × 1 then 42.5 kg × 2 × 2');
+    expect(monday.container.textContent).toContain('About RPE 6. No accessories.');
+    expect(monday.container.textContent).toContain('No weight cut.');
+    expect(monday.container.textContent).toContain('plate depth cue');
+    expect(monday.container.textContent).toContain('Build v15 · 11 Dec');
+
+    const friday = mount(<HomeScreen {...homeProps({ date: '2026-12-18', templateDay: 'D' })} />);
+    nodes.push(friday);
+    expect(friday.container.textContent).toContain('3-lift 1RM');
+    expect(friday.container.textContent).toContain('60 / 65–67.5 / 70–72.5 kg');
+    expect(friday.container.textContent).toContain('52.5 / 55–57.5 / 57.5–60 kg');
+    expect(friday.container.textContent).toContain('70 / 75–77.5 / 80–85 kg');
+    expect(friday.container.textContent).toContain('3–5 min rest between attempts.');
+    expect(friday.container.textContent).toContain('pain goes above 2/10');
+    expect(friday.container.textContent).toContain('Sat 19 Dec is the backup.');
+
+    const thursday = mount(<HomeScreen {...homeProps({ date: '2026-12-17', templateDay: 'C' })} />);
+    nodes.push(thursday);
+    expect(thursday.container.textContent).toContain('Rest day. Nothing to log.');
+    expect(
+      [...thursday.container.querySelectorAll('button')].some((el) => el.textContent === 'Start session'),
+    ).toBe(false);
   });
 });

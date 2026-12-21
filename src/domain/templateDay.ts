@@ -32,6 +32,12 @@ export const TEMPLATE_DAY_DATE_OVERRIDE: Readonly<Record<string, CanonicalTempla
   // Taper week: Wed 16 and Thu 17 Dec 2026 are rest. Fri 18 stays Day D (the 1RM test).
   '2026-12-16': 'rest',
   '2026-12-17': 'rest',
+  // Post-test recovery week: Wed 23–Sun 27 Dec 2026 are Christmas rest.
+  '2026-12-23': 'rest',
+  '2026-12-24': 'rest',
+  '2026-12-25': 'rest',
+  '2026-12-26': 'rest',
+  '2026-12-27': 'rest',
 };
 
 const LETTER_BY_UTC_WEEKDAY: Record<number, CanonicalTemplateDay | undefined> = {

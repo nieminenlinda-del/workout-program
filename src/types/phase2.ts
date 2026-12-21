@@ -27,12 +27,13 @@ export const BLOCK_B_TRAINING_MAXES: TrainingMaxes = {
 /**
  * Last tested competition 1RMs (kg). Not a training max — Block B/C TMs stay
  * 75 / 52.5 / 92.5 and the Block A seed stays 72.5 / 52.5 / 90.
- * Bench is the 20 Nov 2026 test result, 57.5 kg.
+ * Squat 85 and deadlift 100 are the 18 Dec 2026 test. Bench stays the all-time
+ * PR 57.5 kg; the 18 Dec bench result was 55 kg.
  */
 export const TESTED_1RM: TrainingMaxes = {
-  squat_kg: 75,
+  squat_kg: 85,
   bench_kg: 57.5,
-  deadlift_kg: 95,
+  deadlift_kg: 100,
 };
 
 export type MesocycleBlock = 'A' | 'B' | 'C';

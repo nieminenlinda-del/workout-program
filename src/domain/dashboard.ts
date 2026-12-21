@@ -15,6 +15,12 @@ import {
   TAPER_WEEK_START,
   taperCalloutLines,
 } from './taperWeek';
+import {
+  POST_TEST_RECOVERY_WEEK_END,
+  POST_TEST_RECOVERY_WEEK_START,
+  isPostTestRecoveryWeek,
+  postTestRecoveryCalloutLines,
+} from './postTestRecoveryWeek';
 import { getMesocycleContext } from './phase2Calendar';
 import { previewPhaseLabel } from './blockPreview';
 import {
@@ -302,6 +308,10 @@ export function sessionCompletion(
   const rest: Record<CanonicalTemplateDay, boolean> = { A: false, B: false, C: false, D: false };
   if (isRecoveryWeek(weekMonday)) rest.A = true;
   if (weekMonday === TAPER_WEEK_START) rest.C = true;
+  if (weekMonday === POST_TEST_RECOVERY_WEEK_START) {
+    rest.C = true;
+    rest.D = true;
+  }
   for (const session of sessionsInWeek(logs, weekMonday)) {
     days[canonicalTemplateDay(session.template_day)] = true;
   }
@@ -495,12 +505,13 @@ export function thisWeekTargets(asOf: string): WeekTargetDay[] {
         });
       } else {
         const taperNote = taperCalloutLines(date, 'A').join(' ');
-        if (taperNote) {
+        const recoveryNote = postTestRecoveryCalloutLines(date, 'A').join(' ');
+        if (taperNote || recoveryNote) {
           days.push({
             date,
             heading: `${weekdayName(date)} ${dayMonth(date)} · rest`,
             lines: [],
-            note: taperNote,
+            note: taperNote || recoveryNote,
           });
         }
       }
@@ -508,12 +519,20 @@ export function thisWeekTargets(asOf: string): WeekTargetDay[] {
     }
     const template = dayTemplateForDate(isTest ? 'A' : mapped === 'rest' ? 'A' : mapped, date);
     const recovery = isRecoveryWeek(date);
+    const postTestRecovery = isPostTestRecoveryWeek(date);
     const returning = isC1ReturnWeek(date);
     const c2 = isC2Week(date);
     const role = testWeekRole(date);
     const taperNote = taperCalloutLines(date, isTest ? 'A' : mapped === 'rest' ? 'A' : mapped).join(' ');
+    const recoveryWeekNote = postTestRecoveryCalloutLines(
+      date,
+      isTest ? 'A' : mapped === 'rest' ? 'A' : mapped,
+    ).join(' ');
     const lines = template.slots
-      .filter((slot) => recovery || returning || slot.role === 'T1' || (c2 && slot.optional))
+      .filter(
+        (slot) =>
+          recovery || postTestRecovery || returning || slot.role === 'T1' || (c2 && slot.optional),
+      )
       .map((slot) => {
         const summary = plannedLiftSummary(slot);
         const work = slot.sets.filter((set) => !set.warmup);
@@ -529,15 +548,17 @@ export function thisWeekTargets(asOf: string): WeekTargetDay[] {
       lines,
       ...(taperNote
         ? { note: taperNote }
-        : recovery
-          ? { note: RECOVERY_RULE }
-          : returning
-            ? { note: C1_RETURN_RULE }
-            : c2 || role === 'opener' || role === 'pull'
-              ? { note: C2_STOP_RULE }
-              : isTest
-                ? { note: `${C2_STOP_RULE} ${TEST_DAY_NOTES[1]}` }
-                : {}),
+        : recoveryWeekNote
+          ? { note: recoveryWeekNote }
+          : recovery
+            ? { note: RECOVERY_RULE }
+            : returning
+              ? { note: C1_RETURN_RULE }
+              : c2 || role === 'opener' || role === 'pull'
+                ? { note: C2_STOP_RULE }
+                : isTest
+                  ? { note: `${C2_STOP_RULE} ${TEST_DAY_NOTES[1]}` }
+                  : {}),
     });
   }
   return days;
@@ -642,6 +663,25 @@ function taperWeekDays(today: string): TimelineDay[] {
   });
 }
 
+function postTestRecoveryTimelineWeek(today: string): TimelineWeek {
+  const start = POST_TEST_RECOVERY_WEEK_START;
+  const end = POST_TEST_RECOVERY_WEEK_END;
+  const current = today >= start && today <= end;
+  return {
+    id: 'RW',
+    title: formatWeekRange(start, end),
+    badge: current ? 'This week' : 'Recovery',
+    badgeKind: current ? 'current' : 'recovery',
+    note: 'All easy, RPE 5–6. Wed 23–Sun 27 Dec is Christmas rest.',
+    days: current ? weekDays(start, today) : null,
+    lines: [
+      'Mon 21 Dec recovery · squat 52.5 × 3 × 5, tempo paused bench 37.5 × 3 × 5, pulldowns 2–3 easy sets, bird dogs 2–3 easy sets',
+      'Tue 22 Dec recovery · RDL 45 × 3 × 8, light dumbbell bench or overhead press 3 × 8, cable rows or face pulls 2–3 easy sets',
+      'Wed 23 Dec–Sun 27 Dec Christmas rest',
+    ],
+  };
+}
+
 export function dashboardTimeline(asOf: string): TimelineWeek[] {
   const today = asOf.slice(0, 10);
   const weeks: TimelineWeek[] = [];
@@ -708,6 +748,7 @@ export function dashboardTimeline(asOf: string): TimelineWeek[] {
     }
   }
   weeks.push(taperTimelineWeek(today));
+  weeks.push(postTestRecoveryTimelineWeek(today));
   weeks.push({
     id: 'Next',
     title: 'Next goal',

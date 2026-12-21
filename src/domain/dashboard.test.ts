@@ -221,7 +221,7 @@ describe('same-load RPE', () => {
 
 describe('tested maxes, goals, and the dashboard calendar', () => {
   it('keeps tested 1RMs apart from training maxes', () => {
-    expect(TESTED_1RM).toEqual({ squat_kg: 75, bench_kg: 57.5, deadlift_kg: 95 });
+    expect(TESTED_1RM).toEqual({ squat_kg: 85, bench_kg: 57.5, deadlift_kg: 100 });
     expect(BLOCK_B_TRAINING_MAXES.bench_kg).toBe(52.5);
     expect(trainingMaxesAreSeparate()).toBe(true);
     expect(testedKg('bench')).toBe(57.5);
@@ -242,7 +242,18 @@ describe('tested maxes, goals, and the dashboard calendar', () => {
     expect(testWeekRole(TEST_BACKUP_DATE)).toBeNull();
     expect(testWeekRole('2026-11-20')).toBe('test');
     const weeks = dashboardTimeline('2026-10-20');
-    expect(weeks.map((week) => week.id)).toEqual(['B1', 'B2', 'B3', 'B4', 'C1', 'C2', 'Test', 'Taper', 'Next']);
+    expect(weeks.map((week) => week.id)).toEqual([
+      'B1',
+      'B2',
+      'B3',
+      'B4',
+      'C1',
+      'C2',
+      'Test',
+      'Taper',
+      'RW',
+      'Next',
+    ]);
     expect(weeks.find((week) => week.id === 'B3')?.badge).toBe('This week');
     expect(weeks.find((week) => week.id === 'B4')?.badge).toBe('Recovery');
     const test = weeks.find((week) => week.id === 'Test');

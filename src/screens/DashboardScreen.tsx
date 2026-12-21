@@ -128,7 +128,7 @@ export function DashboardScreen({
         <h2>Through the test</h2>
         <p className="lede">
           Weeks start Monday. Block A is finished. 14–18 Dec is the taper and the 3-lift 1RM test. Sat 19
-          Dec is the backup. No weight cut.
+          Dec is the backup. 21–27 Dec is recovery week: Mon and Tue easy, then Christmas rest.
         </p>
         <ol className="dash-weeks">
           {timeline.map((week) => (
@@ -474,8 +474,8 @@ function EstimateCard({ lift, sessions }: { lift: CompetitionLift; sessions: rea
       />
       <p className="dash-note">
         {marks
-          ? `Tested ${kg1(tested)} · opener ${kg1(marks.opener)} · goal ${kg1(marks.goalLow)}–${kg1(marks.goalHigh)}`
-          : `Tested ${kg1(tested)}. Full 3-lift 1RM test ${formatDayMonth('2026-12-18')}. Backup ${formatDayMonth('2026-12-19')}. No weight cut.`}
+          ? `Tested ${kg1(tested)} · 18 Dec bench 55.0 · opener ${kg1(marks.opener)} · goal ${kg1(marks.goalLow)}–${kg1(marks.goalHigh)}`
+          : `Tested ${kg1(tested)}. 18 Dec 1RM · squat 85 · bench 55 · deadlift 100 · 240 kg total. All-time bench PR remains 57.5.`}
       </p>
     </article>
   );

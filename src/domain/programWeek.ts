@@ -37,6 +37,7 @@ import { recoveryTemplateFor } from './recoveryWeek';
 import { blankTransitionTemplate, isTransitionLoadDay } from './transitionWeek';
 import { buildWeekTemplate, isBuildWeekDay } from './buildWeek';
 import { isTaperWeekDay, taperWeekTemplate } from './taperWeek';
+import { isPostTestRecoveryWeekDay, postTestRecoveryWeekTemplate } from './postTestRecoveryWeek';
 import { calendarYmd } from './lastPerformance';
 import { isProgressionFrozen } from './testWeek';
 
@@ -225,6 +226,8 @@ export function t1PrescriptionFor(
  * 30 Nov–4 Dec 2026 and 7–11 Dec 2026 are build weeks. Only that day’s letter is replaced.
  * 14–19 Dec 2026 is the taper and 1RM test. Mon and Tue replace that day’s letter.
  * Wed and Thu are rest. Fri and the Sat backup replace every letter with the test.
+ * 21–27 Dec 2026 is the post-test recovery week. Mon and Tue replace that day’s
+ * letter. Wed–Sun are Christmas rest for every letter.
  */
 export function applyProgramWeek(
   template: DayTemplate,
@@ -239,6 +242,7 @@ export function applyProgramWeek(
   if (isTransitionLoadDay(asOf, template.id)) return blankTransitionTemplate(template);
   if (isBuildWeekDay(asOf, template.id)) return buildWeekTemplate(template, asOf);
   if (isTaperWeekDay(asOf, template.id)) return taperWeekTemplate(template, asOf);
+  if (isPostTestRecoveryWeekDay(asOf, template.id)) return postTestRecoveryWeekTemplate(template, asOf);
 
   const rx = t1PrescriptionFor(template.id, asOf);
   if (!rx) return template;

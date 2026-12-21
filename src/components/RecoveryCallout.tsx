@@ -5,6 +5,7 @@ import { isC1ReturnWeek, isC2Week, isRecoveryWeek } from '../domain/programWeek'
 import { recoveryNoteLines } from '../domain/recoveryWeek';
 import { testWeekRole } from '../domain/testWeek';
 import { taperCalloutLines } from '../domain/taperWeek';
+import { postTestRecoveryCalloutLines } from '../domain/postTestRecoveryWeek';
 import { TEST_DAY } from '../types/phase2';
 import type { CanonicalTemplateDay } from '../types/session';
 
@@ -37,5 +38,7 @@ function noteLines(date: string, day: CanonicalTemplateDay): string[] {
   const role = testWeekRole(date);
   if (role === 'opener' || role === 'pull') return [C2_STOP_RULE];
   if (date.slice(0, 10) === TEST_DAY) return [C2_STOP_RULE, ...TEST_DAY_NOTES];
-  return taperCalloutLines(date, day);
+  const taper = taperCalloutLines(date, day);
+  if (taper.length > 0) return taper;
+  return postTestRecoveryCalloutLines(date, day);
 }

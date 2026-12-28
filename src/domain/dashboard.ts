@@ -21,6 +21,12 @@ import {
   isPostTestRecoveryWeek,
   postTestRecoveryCalloutLines,
 } from './postTestRecoveryWeek';
+import {
+  HOLIDAY_BRIDGE_WEEK_END,
+  HOLIDAY_BRIDGE_WEEK_START,
+  holidayBridgeCalloutLines,
+  isHolidayBridgeWeek,
+} from './holidayBridgeWeek';
 import { getMesocycleContext } from './phase2Calendar';
 import { previewPhaseLabel } from './blockPreview';
 import {
@@ -312,6 +318,10 @@ export function sessionCompletion(
     rest.C = true;
     rest.D = true;
   }
+  if (weekMonday === HOLIDAY_BRIDGE_WEEK_START) {
+    rest.C = true;
+    rest.D = true;
+  }
   for (const session of sessionsInWeek(logs, weekMonday)) {
     days[canonicalTemplateDay(session.template_day)] = true;
   }
@@ -506,12 +516,13 @@ export function thisWeekTargets(asOf: string): WeekTargetDay[] {
       } else {
         const taperNote = taperCalloutLines(date, 'A').join(' ');
         const recoveryNote = postTestRecoveryCalloutLines(date, 'A').join(' ');
-        if (taperNote || recoveryNote) {
+        const bridgeNote = holidayBridgeCalloutLines(date, 'A').join(' ');
+        if (taperNote || recoveryNote || bridgeNote) {
           days.push({
             date,
             heading: `${weekdayName(date)} ${dayMonth(date)} · rest`,
             lines: [],
-            note: taperNote || recoveryNote,
+            note: taperNote || recoveryNote || bridgeNote,
           });
         }
       }
@@ -520,6 +531,7 @@ export function thisWeekTargets(asOf: string): WeekTargetDay[] {
     const template = dayTemplateForDate(isTest ? 'A' : mapped === 'rest' ? 'A' : mapped, date);
     const recovery = isRecoveryWeek(date);
     const postTestRecovery = isPostTestRecoveryWeek(date);
+    const holidayBridge = isHolidayBridgeWeek(date);
     const returning = isC1ReturnWeek(date);
     const c2 = isC2Week(date);
     const role = testWeekRole(date);
@@ -528,10 +540,19 @@ export function thisWeekTargets(asOf: string): WeekTargetDay[] {
       date,
       isTest ? 'A' : mapped === 'rest' ? 'A' : mapped,
     ).join(' ');
+    const bridgeWeekNote = holidayBridgeCalloutLines(
+      date,
+      isTest ? 'A' : mapped === 'rest' ? 'A' : mapped,
+    ).join(' ');
     const lines = template.slots
       .filter(
         (slot) =>
-          recovery || postTestRecovery || returning || slot.role === 'T1' || (c2 && slot.optional),
+          recovery ||
+          postTestRecovery ||
+          holidayBridge ||
+          returning ||
+          slot.role === 'T1' ||
+          (c2 && slot.optional),
       )
       .map((slot) => {
         const summary = plannedLiftSummary(slot);
@@ -550,15 +571,17 @@ export function thisWeekTargets(asOf: string): WeekTargetDay[] {
         ? { note: taperNote }
         : recoveryWeekNote
           ? { note: recoveryWeekNote }
-          : recovery
-            ? { note: RECOVERY_RULE }
-            : returning
-              ? { note: C1_RETURN_RULE }
-              : c2 || role === 'opener' || role === 'pull'
-                ? { note: C2_STOP_RULE }
-                : isTest
-                  ? { note: `${C2_STOP_RULE} ${TEST_DAY_NOTES[1]}` }
-                  : {}),
+          : bridgeWeekNote
+            ? { note: bridgeWeekNote }
+            : recovery
+              ? { note: RECOVERY_RULE }
+              : returning
+                ? { note: C1_RETURN_RULE }
+                : c2 || role === 'opener' || role === 'pull'
+                  ? { note: C2_STOP_RULE }
+                  : isTest
+                    ? { note: `${C2_STOP_RULE} ${TEST_DAY_NOTES[1]}` }
+                    : {}),
     });
   }
   return days;
@@ -682,6 +705,25 @@ function postTestRecoveryTimelineWeek(today: string): TimelineWeek {
   };
 }
 
+function holidayBridgeTimelineWeek(today: string): TimelineWeek {
+  const start = HOLIDAY_BRIDGE_WEEK_START;
+  const end = HOLIDAY_BRIDGE_WEEK_END;
+  const current = today >= start && today <= end;
+  return {
+    id: 'BW',
+    title: formatWeekRange(start, end),
+    badge: current ? 'This week' : 'Bridge',
+    badgeKind: current ? 'current' : 'plan',
+    note: 'All easy, ~RPE 6. Wed 30 Dec–Sun 3 Jan is rest. 2027 Block 1 is not on the calendar yet.',
+    days: current ? weekDays(start, today) : null,
+    lines: [
+      'Mon 28 Dec bridge · squat 55 × 3 × 5, tempo paused bench 37.5 × 3 × 5, pulldowns 2–3 easy sets, bird dogs 2–3 easy sets',
+      'Tue 29 Dec bridge · dead-stop deadlift 65 × 2 × 5, light dumbbell bench or overhead press 3 × 8, cable rows or face pulls 2–3 easy sets',
+      'Wed 30 Dec–Sun 3 Jan rest',
+    ],
+  };
+}
+
 export function dashboardTimeline(asOf: string): TimelineWeek[] {
   const today = asOf.slice(0, 10);
   const weeks: TimelineWeek[] = [];
@@ -749,6 +791,7 @@ export function dashboardTimeline(asOf: string): TimelineWeek[] {
   }
   weeks.push(taperTimelineWeek(today));
   weeks.push(postTestRecoveryTimelineWeek(today));
+  weeks.push(holidayBridgeTimelineWeek(today));
   weeks.push({
     id: 'Next',
     title: 'Next goal',

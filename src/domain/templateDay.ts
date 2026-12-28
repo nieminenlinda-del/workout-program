@@ -38,6 +38,12 @@ export const TEMPLATE_DAY_DATE_OVERRIDE: Readonly<Record<string, CanonicalTempla
   '2026-12-25': 'rest',
   '2026-12-26': 'rest',
   '2026-12-27': 'rest',
+  // Holiday Bridge Week: Wed 30 Dec 2026–Sun 3 Jan 2027 are rest.
+  '2026-12-30': 'rest',
+  '2026-12-31': 'rest',
+  '2027-01-01': 'rest',
+  '2027-01-02': 'rest',
+  '2027-01-03': 'rest',
 };
 
 const LETTER_BY_UTC_WEEKDAY: Record<number, CanonicalTemplateDay | undefined> = {

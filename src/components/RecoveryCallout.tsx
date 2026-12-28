@@ -6,6 +6,7 @@ import { recoveryNoteLines } from '../domain/recoveryWeek';
 import { testWeekRole } from '../domain/testWeek';
 import { taperCalloutLines } from '../domain/taperWeek';
 import { postTestRecoveryCalloutLines } from '../domain/postTestRecoveryWeek';
+import { holidayBridgeCalloutLines } from '../domain/holidayBridgeWeek';
 import { TEST_DAY } from '../types/phase2';
 import type { CanonicalTemplateDay } from '../types/session';
 
@@ -40,5 +41,7 @@ function noteLines(date: string, day: CanonicalTemplateDay): string[] {
   if (date.slice(0, 10) === TEST_DAY) return [C2_STOP_RULE, ...TEST_DAY_NOTES];
   const taper = taperCalloutLines(date, day);
   if (taper.length > 0) return taper;
-  return postTestRecoveryCalloutLines(date, day);
+  const recovery = postTestRecoveryCalloutLines(date, day);
+  if (recovery.length > 0) return recovery;
+  return holidayBridgeCalloutLines(date, day);
 }

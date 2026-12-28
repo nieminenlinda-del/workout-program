@@ -7,6 +7,7 @@ import { trainingMaxesForBlock } from '../domain/cyclePlan';
 import { blockWeekContext, dayTemplateForDate, isC1ReturnWeek, isC2Week, isDeloadWeek, isRecoveryWeek } from '../domain/programWeek';
 import { isTaperWeek } from '../domain/taperWeek';
 import { isPostTestRecoveryWeek } from '../domain/postTestRecoveryWeek';
+import { isHolidayBridgeWeek } from '../domain/holidayBridgeWeek';
 import { C1_PICKER_NAMES } from '../domain/c1ReturnWeek';
 import { C2_PICKER_NAMES } from '../domain/c2Week';
 import { RECOVERY_PICKER_NAMES } from '../domain/recoveryWeek';
@@ -113,6 +114,7 @@ export function HomeScreen({
             Off-block · {meso.training_mode.replaceAll('_', ' ')}
             {isTaperWeek(date) ? ' · taper' : ''}
             {isPostTestRecoveryWeek(date) ? ' · recovery' : ''}
+            {isHolidayBridgeWeek(date) ? ' · bridge' : ''}
           </p>
         )}
       </header>
@@ -166,7 +168,9 @@ export function HomeScreen({
           <WorkoutPreview key={template.id} template={template} history={history} asOf={date} />
         ) : (
           <p className="muted">
-            {planned.focus === 'Taper week' || planned.focus === 'Recovery week'
+            {planned.focus === 'Taper week' ||
+            planned.focus === 'Recovery week' ||
+            planned.focus === 'Holiday Bridge Week'
               ? 'Rest day. Nothing to log.'
               : 'Nothing to log. Walk only.'}
           </p>

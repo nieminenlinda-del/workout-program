@@ -252,6 +252,7 @@ describe('tested maxes, goals, and the dashboard calendar', () => {
       'Test',
       'Taper',
       'RW',
+      'BW',
       'Next',
     ]);
     expect(weeks.find((week) => week.id === 'B3')?.badge).toBe('This week');

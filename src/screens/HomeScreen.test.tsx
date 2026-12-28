@@ -295,7 +295,7 @@ describe('HomeScreen Mon 23 Nov fix', () => {
     expect(today.container.textContent).toContain('3 × 10 each side @ 7 RPE');
     expect(today.container.textContent).toContain('One-arm DB press');
     expect(today.container.textContent).toContain('2–3 sets each side');
-    expect(today.container.textContent).toContain('Build v16 · 21 Dec');
+    expect(today.container.textContent).toContain('Build v17 · 28 Dec');
     expect(today.container.querySelector('[data-testid="seed-nov23"]')?.textContent).toBe(
       'Add Mon 23 Nov to the log',
     );
@@ -351,7 +351,7 @@ describe('HomeScreen taper and 1RM week', () => {
     expect(monday.container.textContent).toContain('About RPE 6. No accessories.');
     expect(monday.container.textContent).toContain('No weight cut.');
     expect(monday.container.textContent).toContain('plate depth cue');
-    expect(monday.container.textContent).toContain('Build v16 · 21 Dec');
+    expect(monday.container.textContent).toContain('Build v17 · 28 Dec');
 
     const friday = mount(<HomeScreen {...homeProps({ date: '2026-12-18', templateDay: 'D' })} />);
     nodes.push(friday);
@@ -398,7 +398,7 @@ describe('HomeScreen post-test recovery week', () => {
     expect(monday.container.textContent).toContain('Bird dogs');
     expect(monday.container.textContent).toContain('All easy, RPE 5–6.');
     expect(monday.container.textContent).toContain('Drop to 50 kg if warm-ups feel sluggish');
-    expect(monday.container.textContent).toContain('Build v16 · 21 Dec');
+    expect(monday.container.textContent).toContain('Build v17 · 28 Dec');
 
     const tuesday = mount(<HomeScreen {...homeProps({ date: '2026-12-22', templateDay: 'B' })} />);
     nodes.push(tuesday);
@@ -412,6 +412,55 @@ describe('HomeScreen post-test recovery week', () => {
     nodes.push(wednesday);
     expect(wednesday.container.textContent).toContain('Rest day. Nothing to log.');
     expect(wednesday.container.textContent).toContain('Christmas rest.');
+    expect(
+      [...wednesday.container.querySelectorAll('button')].some((el) => el.textContent === 'Start session'),
+    ).toBe(false);
+  });
+});
+
+describe('HomeScreen Holiday Bridge Week', () => {
+  const nodes: { root: Root; container: HTMLDivElement }[] = [];
+
+  beforeAll(() => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  });
+
+  afterEach(() => {
+    while (nodes.length) {
+      const node = nodes.pop();
+      if (node) unmount(node.root, node.container);
+    }
+  });
+
+  it('shows Mon 28 and Tue 29 bridge work and holiday rest', () => {
+    const monday = mount(<HomeScreen {...homeProps({ date: '2026-12-28', templateDay: 'A' })} />);
+    nodes.push(monday);
+    expect(monday.container.textContent).toContain('Bridge Day 1');
+    expect(monday.container.textContent).toContain('Holiday Bridge Week');
+    expect(monday.container.textContent).toContain('55 kg · 3 × 5');
+    expect(monday.container.textContent).toContain('37.5 kg · 3 × 5');
+    expect(monday.container.textContent).toContain('Tempo paused bench');
+    expect(monday.container.textContent).toContain('Pulldowns');
+    expect(monday.container.textContent).toContain('Bird dogs');
+    expect(monday.container.textContent).toContain('All easy, ~RPE 6.');
+    expect(monday.container.textContent).toContain('Smooth technique work. Plate depth cue.');
+    expect(monday.container.textContent).toContain('37.5–40 kg');
+    expect(monday.container.textContent).toContain('Build v17 · 28 Dec');
+
+    const tuesday = mount(<HomeScreen {...homeProps({ date: '2026-12-29', templateDay: 'B' })} />);
+    nodes.push(tuesday);
+    expect(tuesday.container.textContent).toContain('Bridge Day 2');
+    expect(tuesday.container.textContent).toContain('65 kg · 2 × 5');
+    expect(tuesday.container.textContent).toContain('Dead-stop deadlift');
+    expect(tuesday.container.textContent).toContain('Light dumbbell bench or overhead press');
+    expect(tuesday.container.textContent).toContain('Cable rows or face pulls');
+    expect(tuesday.container.textContent).toContain('Neutral back');
+    expect(tuesday.container.textContent).toContain('RDL 45–50 kg 3×8');
+
+    const wednesday = mount(<HomeScreen {...homeProps({ date: '2026-12-30', templateDay: 'C' })} />);
+    nodes.push(wednesday);
+    expect(wednesday.container.textContent).toContain('Rest day. Nothing to log.');
+    expect(wednesday.container.textContent).toContain('Holiday rest.');
     expect(
       [...wednesday.container.querySelectorAll('button')].some((el) => el.textContent === 'Start session'),
     ).toBe(false);

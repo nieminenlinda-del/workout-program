@@ -12,6 +12,7 @@ import { dayTemplateForDate, isC1ReturnWeek, isC2Week, isRecoveryWeek } from './
 import { testWeekRole } from './testWeek';
 import { isTaperLoadDay } from './taperWeek';
 import { isPostTestRecoveryLoadDay } from './postTestRecoveryWeek';
+import { isHolidayBridgeLoadDay } from './holidayBridgeWeek';
 import { canonicalTemplateDay, todayIsoDate } from './templateDay';
 import { withComputedLight } from './readiness';
 import { attachWarmups, warmupKindFor } from './warmupLadder';
@@ -87,7 +88,8 @@ export function createDraftSession(
     isC2Week(date) ||
     isTestWeekTrainingDay(date) ||
     isTaperLoadDay(date) ||
-    isPostTestRecoveryLoadDay(date)
+    isPostTestRecoveryLoadDay(date) ||
+    isHolidayBridgeLoadDay(date)
       ? { counts_toward_tm: false as const }
       : {}),
     status: 'draft',

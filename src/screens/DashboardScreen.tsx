@@ -128,7 +128,8 @@ export function DashboardScreen({
         <h2>Through the test</h2>
         <p className="lede">
           Weeks start Monday. Block A is finished. 14–18 Dec is the taper and the 3-lift 1RM test. Sat 19
-          Dec is the backup. 21–27 Dec is recovery week: Mon and Tue easy, then Christmas rest.
+          Dec is the backup. 21–27 Dec is recovery week: Mon and Tue easy, then Christmas rest. 28 Dec–3
+          Jan is Holiday Bridge Week: Mon and Tue easy, then rest. 2027 Block 1 is not on the calendar yet.
         </p>
         <ol className="dash-weeks">
           {timeline.map((week) => (

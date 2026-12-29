@@ -9,10 +9,12 @@ import {
   movingAverage7,
   readinessFromHealth,
   recentWorkouts,
+  sessionLevelRpe,
   strengthOs,
   trendVsBaseline,
   weeklyVolume,
 } from './workoutOs';
+import { DEFAULT_READINESS, type SessionLog } from '../types/session';
 import { TESTED_1RM } from '../types/phase2';
 
 describe('muscle mapping', () => {
@@ -78,6 +80,33 @@ describe('volume, trends, and empty states', () => {
     expect(model.recent).toEqual([]);
     expect(OS_IMPORT_HINT).toMatch(/Health sync passphrase/);
     expect(recentWorkouts([])).toEqual([]);
+  });
+
+  it('appends logged set RPE and session-level RPE without inventing missing values', () => {
+    const recent = recentWorkouts(OS_DEMO_SESSIONS, 1);
+    expect(recent[0]?.topSets[0]?.label).toBe('55 kg × 5 · RPE 6');
+    expect(recent[0]?.sessionRpe).toBe(6);
+
+    const bare: SessionLog = {
+      session_id: 'no-rpe',
+      date: '2026-12-20',
+      template_day: 'A',
+      readiness: DEFAULT_READINESS,
+      lifts: [
+        {
+          name: 'Low-bar squat',
+          exercise_id: 'squat_low_bar',
+          sets: [{ weight_kg: 60, reps: 5, completed: true }],
+        },
+      ],
+      pain_flag: false,
+      notes: '',
+    };
+    const unlabeled = recentWorkouts([bare], 1);
+    expect(unlabeled[0]?.topSets[0]?.label).toBe('60 kg × 5');
+    expect(unlabeled[0]?.sessionRpe).toBeNull();
+    expect(sessionLevelRpe(bare)).toBeNull();
+    expect(unlabeled[0]?.topSets[0]?.label).not.toMatch(/RPE/);
   });
 
   it('builds a readiness score from imported HRV, resting HR, and sleep', () => {

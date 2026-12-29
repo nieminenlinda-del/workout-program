@@ -146,21 +146,24 @@ export const OS_DEMO_SESSIONS: SessionLog[] = [
       { weight_kg: 16, reps: 10, rpe: 6 },
     ]),
   ]),
-  session('2026-12-28', 'A', [
-    lift('Low-bar squat', 'squat_low_bar', [
-      { weight_kg: 55, reps: 5, rpe: 6 },
-      { weight_kg: 55, reps: 5, rpe: 6 },
-      { weight_kg: 55, reps: 5, rpe: 6 },
+  {
+    ...session('2026-12-28', 'A', [
+      lift('Low-bar squat', 'squat_low_bar', [
+        { weight_kg: 55, reps: 5, rpe: 6 },
+        { weight_kg: 55, reps: 5, rpe: 6 },
+        { weight_kg: 55, reps: 5, rpe: 6 },
+      ]),
+      lift('Band lat pulldown', 'lat_pulldown_band', [
+        { weight_kg: 0, reps: 10, rpe: 6 },
+        { weight_kg: 0, reps: 10, rpe: 6 },
+      ]),
+      lift('Bird dog', 'bird_dog', [
+        { weight_kg: 0, reps: 8, rpe: 6 },
+        { weight_kg: 0, reps: 8, rpe: 6 },
+      ]),
     ]),
-    lift('Band lat pulldown', 'lat_pulldown_band', [
-      { weight_kg: 0, reps: 10, rpe: 6 },
-      { weight_kg: 0, reps: 10, rpe: 6 },
-    ]),
-    lift('Bird dog', 'bird_dog', [
-      { weight_kg: 0, reps: 8, rpe: 6 },
-      { weight_kg: 0, reps: 8, rpe: 6 },
-    ]),
-  ]),
+    rpe: 6,
+  } as SessionLog,
 ];
 
 function wave(dayIndex: number, base: number, amp: number, period: number): number {

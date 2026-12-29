@@ -59,6 +59,8 @@ describe('WorkoutOsScreen', () => {
     expect(demo.container.querySelector('#os-muscles svg')).not.toBeNull();
     expect(demo.container.querySelector('.build-stamp-flow')).not.toBeNull();
     expect(demo.container.querySelectorAll('#os-strength .os-chart').length).toBe(3);
+    expect(demo.container.querySelector('#os-recent')?.textContent).toMatch(/55 kg × 5 · RPE 6/);
+    expect(demo.container.querySelector('#os-recent')?.textContent).toMatch(/RPE 6/);
 
     const empty = mount(
       <WorkoutOsScreen

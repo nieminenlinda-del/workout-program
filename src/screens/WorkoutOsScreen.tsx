@@ -455,6 +455,7 @@ export function WorkoutOsScreen({
                   <div className="dash-week-top">
                     <strong>
                       {row.title} · {formatDisplayDate(row.date)}
+                      {row.sessionRpe != null ? ` · RPE ${row.sessionRpe}` : ''}
                     </strong>
                   </div>
                   {row.topSets.map((set) => (

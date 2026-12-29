@@ -121,6 +121,7 @@ export interface RecentWorkoutOs {
   template_day: string;
   title: string;
   topSets: { name: string; label: string }[];
+  sessionRpe: number | null;
   healthKcal: number | null;
   healthSource: string | null;
 }
@@ -367,12 +368,28 @@ export function workoutHeatmap(
   return days;
 }
 
+function loggedRpe(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
+
+function formatRpe(rpe: number): string {
+  return Number.isInteger(rpe) ? String(rpe) : String(rpe);
+}
+
+/** Session-level RPE only when the stored log actually has one. Never inferred from sets. */
+export function sessionLevelRpe(session: SessionLog): number | null {
+  const row = session as SessionLog & { rpe?: unknown; session_rpe?: unknown };
+  return loggedRpe(row.rpe) ?? loggedRpe(row.session_rpe);
+}
+
 function topSetLabel(session: SessionLog): { name: string; label: string }[] {
   return session.lifts.slice(0, 4).flatMap((lift) => {
     const top = topWorkSet(lift.sets, isAssistedLoad(lift.exercise_id));
     if (!top) return [];
     const count = isTimedHold(lift.exercise_id) ? `${top.reps}s` : String(top.reps);
-    return [{ name: lift.name, label: `${formatLoad(top.weight_kg, isAssistedLoad(lift.exercise_id))} × ${count}` }];
+    const load = `${formatLoad(top.weight_kg, isAssistedLoad(lift.exercise_id))} × ${count}`;
+    const rpe = loggedRpe(top.rpe);
+    return [{ name: lift.name, label: rpe == null ? load : `${load} · RPE ${formatRpe(rpe)}` }];
   });
 }
 
@@ -393,6 +410,7 @@ export function recentWorkouts(
         template_day: canonicalTemplateDay(session.template_day),
         title: `Day ${canonicalTemplateDay(session.template_day)}`,
         topSets: topSetLabel(session),
+        sessionRpe: sessionLevelRpe(session),
         healthKcal: health?.kcal ?? null,
         healthSource: health?.source ?? null,
       };

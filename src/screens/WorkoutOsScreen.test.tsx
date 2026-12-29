@@ -57,6 +57,8 @@ describe('WorkoutOsScreen', () => {
     expect(demo.container.textContent).toContain(APP_BUILD_LABEL);
     expect(demo.container.querySelector('[data-screen="workout-os"]')).not.toBeNull();
     expect(demo.container.querySelector('#os-muscles svg')).not.toBeNull();
+    expect(demo.container.querySelector('.build-stamp-flow')).not.toBeNull();
+    expect(demo.container.querySelectorAll('#os-strength .os-chart').length).toBe(3);
 
     const empty = mount(
       <WorkoutOsScreen

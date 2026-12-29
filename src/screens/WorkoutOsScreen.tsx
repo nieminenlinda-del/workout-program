@@ -406,6 +406,7 @@ export function WorkoutOsScreen({
                 <LineChart
                   ariaLabel={`${lift.label} estimated and tested 1RM`}
                   points={lift.series.map((point) => ({ label: point.date, value: point.estimate }))}
+                  height={112}
                 />
               </article>
             ))}
@@ -528,7 +529,7 @@ export function WorkoutOsScreen({
         </section>
       </div>
 
-      <p className="build-stamp" data-testid="build-stamp">
+      <p className="build-stamp build-stamp-flow" data-testid="build-stamp">
         {APP_BUILD_LABEL}
       </p>
     </main>

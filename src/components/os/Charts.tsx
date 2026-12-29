@@ -35,14 +35,15 @@ export function LineChart({
   ariaLabel,
   stroke = '#e8a04a',
   secondary,
+  height = 140,
 }: {
   points: readonly { label: string; value: number }[];
   ariaLabel: string;
   stroke?: string;
   secondary?: readonly { value: number }[];
+  height?: number;
 }) {
   const width = 320;
-  const height = 140;
   const left = 28;
   const right = 8;
   const top = 10;
@@ -61,7 +62,13 @@ export function LineChart({
   const line = (rows: readonly { value: number }[]) =>
     rows.map((point, index) => `${xOf(index)},${yOf(point.value)}`).join(' ');
   return (
-    <svg className="os-chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={ariaLabel}>
+    <svg
+      className="os-chart"
+      viewBox={`0 0 ${width} ${height}`}
+      overflow="visible"
+      role="img"
+      aria-label={ariaLabel}
+    >
       <line x1={left} x2={width - right} y1={top + plotH} y2={top + plotH} stroke="#323744" />
       {secondary && secondary.length > 1 ? (
         <polyline points={line(secondary)} fill="none" stroke="#f4f0e6" strokeWidth="1.6" strokeDasharray="4 3" />

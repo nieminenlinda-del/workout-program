@@ -13,6 +13,8 @@ import {
   strengthOs,
   trendVsBaseline,
   weeklyVolume,
+  calendarMonth,
+  monthLabel,
 } from './workoutOs';
 import { DEFAULT_READINESS, type SessionLog } from '../types/session';
 import { TESTED_1RM } from '../types/phase2';
@@ -107,6 +109,20 @@ describe('volume, trends, and empty states', () => {
     expect(unlabeled[0]?.sessionRpe).toBeNull();
     expect(sessionLevelRpe(bare)).toBeNull();
     expect(unlabeled[0]?.topSets[0]?.label).not.toMatch(/RPE/);
+  });
+
+  it('labels the workout calendar with month, Monday-first weekdays, and day numbers', () => {
+    expect(monthLabel(2026, 12)).toBe('December 2026');
+    const month = calendarMonth(2026, 12, '2026-12-29', OS_DEMO_SESSIONS, new Set(['2026-12-28']));
+    expect(month.label).toBe('December 2026');
+    expect(month.weekdays).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+    const first = month.cells.find((cell) => cell.inMonth && cell.day === 1);
+    expect(first?.date).toBe('2026-12-01');
+    expect(month.cells.filter((cell) => cell.inMonth)).toHaveLength(31);
+    expect(month.cells.find((cell) => cell.date === '2026-12-28')?.logged).toBe(true);
+    expect(month.cells.find((cell) => cell.date === '2026-12-28')?.label).toMatch(/Bridge Day 1|Health/);
+    expect(month.cells.find((cell) => cell.date === '2026-12-29')?.isToday).toBe(true);
+    expect(month.cells.some((cell) => !cell.inMonth)).toBe(true);
   });
 
   it('builds a readiness score from imported HRV, resting HR, and sleep', () => {

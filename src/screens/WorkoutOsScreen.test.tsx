@@ -67,6 +67,12 @@ describe('WorkoutOsScreen', () => {
     expect(demo.container.querySelector('#os-upcoming')?.textContent).toMatch(
       /2027 Block 1 starts \(plan pending review\)/,
     );
+    expect(demo.container.querySelector('#os-heat')?.textContent).toContain('December 2026');
+    expect(demo.container.querySelector('#os-heat')?.textContent).toMatch(/Mon/);
+    expect(demo.container.querySelector('#os-heat')?.textContent).toMatch(/Sun/);
+    expect(
+      [...demo.container.querySelectorAll('#os-heat .os-heat button')].some((el) => el.textContent === '29'),
+    ).toBe(true);
 
     const empty = mount(
       <WorkoutOsScreen

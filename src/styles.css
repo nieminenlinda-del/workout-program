@@ -2273,24 +2273,67 @@ button {
   margin-right: 6px;
 }
 
+.os-cal-nav {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.os-cal-month {
+  margin: 0;
+  text-align: center;
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.os-cal-weekdays,
 .os-heat {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 4px;
 }
 
-.os-heat i {
+.os-cal-weekdays span {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.os-heat button {
   aspect-ratio: 1;
-  border-radius: 3px;
+  min-height: 36px;
+  border: 1px solid transparent;
+  border-radius: 8px;
   background: #2a2e38;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 0;
 }
 
-.os-heat i.logged {
+.os-heat button.logged {
   background: var(--amber);
+  color: #1a1208;
 }
 
-.os-heat i.miss {
+.os-heat button.miss {
   background: #3d3428;
+}
+
+.os-heat button.out {
+  background: transparent;
+  color: transparent;
+}
+
+.os-heat button.today {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
 }
 
 .os-recent {

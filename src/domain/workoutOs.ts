@@ -116,6 +116,143 @@ export interface HeatDay {
   healthWorkout: boolean;
 }
 
+export const CALENDAR_WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
+
+const MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+] as const;
+
+export interface CalendarCell {
+  date: string;
+  day: number;
+  inMonth: boolean;
+  logged: boolean;
+  healthWorkout: boolean;
+  scheduled: boolean;
+  isToday: boolean;
+  label: string;
+}
+
+export interface CalendarMonth {
+  year: number;
+  month: number;
+  label: string;
+  weekdays: typeof CALENDAR_WEEKDAYS;
+  cells: CalendarCell[];
+}
+
+export function monthLabel(year: number, month: number): string {
+  return `${MONTH_NAMES[month - 1] ?? 'Month'} ${year}`;
+}
+
+export function shiftMonth(year: number, month: number, delta: number): { year: number; month: number } {
+  const index = year * 12 + (month - 1) + delta;
+  return { year: Math.floor(index / 12), month: (index % 12) + 1 };
+}
+
+function ymd(year: number, month: number, day: number): string {
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+function daysInMonth(year: number, month: number): number {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+/** Monday-first weekday index: Mon=0 … Sun=6. */
+function mondayIndex(date: string): number {
+  const [year, month, day] = date.split('-').map(Number);
+  const weekday = new Date(Date.UTC(year ?? 2026, (month ?? 1) - 1, day ?? 1, 12)).getUTCDay();
+  return weekday === 0 ? 6 : weekday - 1;
+}
+
+function workoutLabelForDate(
+  date: string,
+  logs: readonly SessionLog[],
+  healthDates: ReadonlySet<string>,
+): string {
+  const session = logs.find((row) => calendarYmd(row.date) === date);
+  if (session) {
+    const letter = canonicalTemplateDay(session.template_day);
+    const planned = defaultTemplateDayForDate(date);
+    const title = planned ? dayTemplateForDate(planned, date, { logs, hold: true }).title : `Day ${letter}`;
+    return healthDates.has(date) ? `${title} · Health` : title;
+  }
+  if (healthDates.has(date)) return 'Apple Health workout';
+  return calendarTemplateDay(date) === 'rest' ? 'Rest' : 'No workout logged';
+}
+
+export function calendarMonth(
+  year: number,
+  month: number,
+  asOf: string,
+  logs: readonly SessionLog[],
+  healthDates: ReadonlySet<string> = new Set(),
+): CalendarMonth {
+  const logged = new Set(logs.map((session) => calendarYmd(session.date)).filter(Boolean));
+  const first = ymd(year, month, 1);
+  const lead = mondayIndex(first);
+  const count = daysInMonth(year, month);
+  const cells: CalendarCell[] = [];
+  for (let i = 0; i < lead; i += 1) {
+    const date = addCalendarDays(first, i - lead);
+    cells.push({
+      date,
+      day: Number(date.slice(8)),
+      inMonth: false,
+      logged: false,
+      healthWorkout: false,
+      scheduled: false,
+      isToday: false,
+      label: '',
+    });
+  }
+  for (let day = 1; day <= count; day += 1) {
+    const date = ymd(year, month, day);
+    const healthWorkout = healthDates.has(date);
+    cells.push({
+      date,
+      day,
+      inMonth: true,
+      logged: logged.has(date) || healthWorkout,
+      healthWorkout,
+      scheduled: calendarTemplateDay(date) !== 'rest',
+      isToday: date === asOf,
+      label: workoutLabelForDate(date, logs, healthDates),
+    });
+  }
+  while (cells.length % 7 !== 0) {
+    const date = addCalendarDays(ymd(year, month, count), cells.length - lead - count + 1);
+    cells.push({
+      date,
+      day: Number(date.slice(8)),
+      inMonth: false,
+      logged: false,
+      healthWorkout: false,
+      scheduled: false,
+      isToday: false,
+      label: '',
+    });
+  }
+  return {
+    year,
+    month,
+    label: monthLabel(year, month),
+    weekdays: CALENDAR_WEEKDAYS,
+    cells,
+  };
+}
+
 export interface RecentWorkoutOs {
   session_id: string;
   date: string;

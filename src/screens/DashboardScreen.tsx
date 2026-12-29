@@ -119,7 +119,7 @@ export function DashboardScreen({
         <p className="phase-chip">{dashboardPhaseLabel(date)}</p>
       </header>
 
-      <AppTabs current="dashboard" onToday={onToday} onDashboard={() => undefined} onLog={onLog} />
+      <AppTabs current="os" onToday={onToday} onDashboard={() => undefined} onLog={onLog} />
 
       {!ready ? <p className="muted">Loading the log…</p> : null}
 

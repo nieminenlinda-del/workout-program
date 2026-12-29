@@ -25,6 +25,11 @@ export function createMemoryHealthRepository(seed: HealthSample[] = []): HealthR
     async listByDayAndType(day, type) {
       return [...samples.values()].filter((row) => row.day === day && row.type === type);
     },
+    async listByTypeRange(type, startDay, endDay) {
+      return [...samples.values()]
+        .filter((row) => row.type === type && row.day && row.day >= startDay && row.day <= endDay)
+        .sort((a, b) => a.startDate.localeCompare(b.startDate));
+    },
     async putDaily(rows) {
       for (const row of rows) daily.set(row.date, row);
     },

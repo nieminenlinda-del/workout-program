@@ -79,9 +79,10 @@ export function HealthScreen({ onBack }: { onBack: () => void }) {
       </header>
 
       <p className="lede">
-        Import daily active energy on this phone into the shared <code>linda-health</code> store so
-        Ravinto can read the same numbers. Prefer the iOS Shortcuts JSON from iCloud Drive; a full
-        Health export still works.
+        Workout OS reads the daily encrypted Health snapshot when it is published. A manual import
+        still writes active energy into the shared <code>linda-health</code> store so Ravinto can
+        read the same numbers. A full Health export also stores resting HR, HRV, sleep, steps,
+        weight, workouts, and nutrition when those records are in the file.
       </p>
 
       <section className="card">

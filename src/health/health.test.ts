@@ -30,14 +30,39 @@ describe('Apple Health XML parser', () => {
     expect(stripped).not.toContain('HealthKit Export Version');
   });
 
-  it('ingests priority records from a synthetic export.xml and skips steps', () => {
+  it('ingests resting HR, HRV, sleep, body mass, and nutrition when present', () => {
+    const xml = `<?xml version="1.0"?><HealthData>
+      <Record type="HKQuantityTypeIdentifierRestingHeartRate" sourceName="Watch" unit="count/min" value="57" startDate="2026-12-28 07:00:00 +0200" endDate="2026-12-28 07:00:00 +0200"/>
+      <Record type="HKQuantityTypeIdentifierHeartRateVariabilitySDNN" sourceName="Watch" unit="ms" value="64" startDate="2026-12-28 07:05:00 +0200" endDate="2026-12-28 07:05:00 +0200"/>
+      <Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Watch" value="HKCategoryValueSleepAnalysisAsleepCore" startDate="2026-12-27 23:10:00 +0200" endDate="2026-12-28 06:40:00 +0200"/>
+      <Record type="HKQuantityTypeIdentifierBodyMass" sourceName="Scale" unit="kg" value="61.2" startDate="2026-12-28 08:00:00 +0200" endDate="2026-12-28 08:00:00 +0200"/>
+      <Record type="HKQuantityTypeIdentifierDietaryEnergyConsumed" sourceName="Ravinto" unit="kcal" value="780" startDate="2026-12-28 12:00:00 +0200" endDate="2026-12-28 12:00:00 +0200"/>
+      <Record type="HKQuantityTypeIdentifierDietaryProtein" sourceName="Ravinto" unit="g" value="42" startDate="2026-12-28 12:00:00 +0200" endDate="2026-12-28 12:00:00 +0200"/>
+    </HealthData>`;
+    const { samples } = parseHealthXmlString(xml);
+    expect(countsByType(samples)).toMatchObject({
+      [SAMPLE_TYPE.RestingHeartRate]: 1,
+      [SAMPLE_TYPE.HeartRateVariability]: 1,
+      [SAMPLE_TYPE.SleepAnalysis]: 1,
+      [SAMPLE_TYPE.BodyMass]: 1,
+      [SAMPLE_TYPE.DietaryEnergyConsumed]: 1,
+      [SAMPLE_TYPE.DietaryProtein]: 1,
+    });
+    const sleep = samples.find((sample) => sample.type === SAMPLE_TYPE.SleepAnalysis);
+    expect(sleep?.unit).toBe('min');
+    expect(sleep?.value).toBeGreaterThan(400);
+    expect(sleep?.day).toBe('2026-12-28');
+  });
+
+  it('ingests priority records from a synthetic export.xml including steps', () => {
     const { samples, exportDate } = parseHealthXmlString(fixtureXml);
     expect(exportDate).toBe(new Date('2026-09-04T21:00:00+03:00').toISOString());
-    expect(samples.some((s) => s.type.includes('StepCount'))).toBe(false);
+    expect(samples.some((s) => s.type.includes('StepCount'))).toBe(true);
     expect(countsByType(samples)).toMatchObject({
       [SAMPLE_TYPE.ActiveEnergyBurned]: 4,
       [SAMPLE_TYPE.BasalEnergyBurned]: 1,
       [SAMPLE_TYPE.HeartRate]: 1,
+      [SAMPLE_TYPE.StepCount]: 1,
       [SAMPLE_TYPE.Workout]: 2,
       [SAMPLE_TYPE.ActivitySummary]: 2,
     });
@@ -163,16 +188,16 @@ describe('health import pipeline', () => {
     });
 
     expect(meta.exportDate).toBe(new Date('2026-09-04T21:00:00+03:00').toISOString());
-    expect(meta.sampleCount).toBe(9);
-    expect(meta.newSamples).toBe(9);
+    expect(meta.sampleCount).toBe(10);
+    expect(meta.newSamples).toBe(10);
     expect(meta.duplicateSamples).toBe(1);
     expect(await repo.getDaily('2026-08-31')).toMatchObject({ active_kcal: 450 });
     expect(await repo.getDaily('2026-09-02')).toMatchObject({ active_kcal: 55 });
 
     const again = await runHealthImport(file, repo, { fileName: 'export.zip' });
-    expect(again.sampleCount).toBe(9);
+    expect(again.sampleCount).toBe(10);
     expect(again.newSamples).toBe(0);
-    expect(again.duplicateSamples).toBe(10);
+    expect(again.duplicateSamples).toBe(11);
   });
 });
 
@@ -186,7 +211,7 @@ describe('linda-health IndexedDB', () => {
     const repo = createHealthIndexedDbRepository();
     const xmlFile = new File([fixtureXml], 'export.xml', { type: 'text/xml' });
     const meta = await runHealthImport(xmlFile, repo, { fileName: 'export.xml' });
-    expect(meta.sampleCount).toBe(9);
+    expect(meta.sampleCount).toBe(10);
     expect(await repo.getDaily('2026-09-01')).toMatchObject({ date: '2026-09-01', active_kcal: 210 });
     const range = await repo.listDailyRange('2026-08-31', '2026-09-04');
     expect(range.map((row) => row.date)).toEqual(['2026-09-02', '2026-09-01', '2026-08-31']);

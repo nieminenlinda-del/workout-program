@@ -46,6 +46,7 @@ describe('WorkoutOsScreen', () => {
         onLog={() => undefined}
         onHealth={() => undefined}
         onPlan={() => undefined}
+        onOpenDay={() => undefined}
       />,
     );
     nodes.push(demo);
@@ -61,6 +62,11 @@ describe('WorkoutOsScreen', () => {
     expect(demo.container.querySelectorAll('#os-strength .os-chart').length).toBe(3);
     expect(demo.container.querySelector('#os-recent')?.textContent).toMatch(/55 kg × 5 · RPE 6/);
     expect(demo.container.querySelector('#os-recent')?.textContent).toMatch(/RPE 6/);
+    expect(demo.container.querySelector('#os-upcoming')?.textContent).toMatch(/Bridge Day 2/);
+    expect(demo.container.querySelector('#os-upcoming')?.textContent).toMatch(/Dead-stop deadlift/);
+    expect(demo.container.querySelector('#os-upcoming')?.textContent).toMatch(
+      /2027 Block 1 starts \(plan pending review\)/,
+    );
 
     const empty = mount(
       <WorkoutOsScreen
@@ -74,7 +80,7 @@ describe('WorkoutOsScreen', () => {
     );
     nodes.push(empty);
     await act(async () => {
-      await Promise.resolve();
+      await new Promise((resolve) => setTimeout(resolve, 30));
     });
     expect(empty.container.textContent).toMatch(/Health snapshot|encrypted snapshot|Health sync passphrase/);
     expect(empty.container.textContent).toMatch(/No resting HR or HRV/);

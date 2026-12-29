@@ -2331,12 +2331,73 @@ button {
   padding: 0 10px;
 }
 
+.os-span-all {
+  grid-column: 1 / -1;
+}
+
+.os-agenda {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.os-agenda-day.rest,
+.os-agenda-day.pending {
+  opacity: 0.78;
+}
+
+.os-agenda-day.today .os-agenda-btn {
+  outline: 2px solid var(--amber);
+}
+
+.os-agenda-day.done .os-agenda-btn {
+  border-color: var(--green);
+}
+
+.os-agenda-day.milestone .os-agenda-btn {
+  border-color: var(--amber);
+}
+
+.os-agenda-btn {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg-elev);
+  color: inherit;
+  padding: 10px 12px;
+}
+
+.os-agenda-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.os-agenda-top span {
+  color: var(--amber);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.os-agenda-day.rest .os-agenda-btn,
+.os-agenda-day.pending .os-agenda-btn {
+  padding: 8px 12px;
+}
+
 @media (min-width: 760px) {
   .os-grid {
     grid-template-columns: repeat(2, 1fr);
   }
   .os-span-2 {
     grid-column: span 2;
+  }
+  .os-span-all {
+    grid-column: 1 / -1;
   }
   .os-lifts {
     grid-template-columns: repeat(3, 1fr);

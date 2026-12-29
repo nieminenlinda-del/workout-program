@@ -42,6 +42,7 @@ export function HomeScreen({
   onSeedNov23 = async () => undefined,
   onCopyNov23 = async () => '',
   onSaveDraft = async () => undefined,
+  allowStart = true,
 }: {
   date: string;
   templateDay: CanonicalTemplateDay;
@@ -62,6 +63,7 @@ export function HomeScreen({
   onSeedNov23?: () => Promise<unknown>;
   onCopyNov23?: () => Promise<string>;
   onSaveDraft?: () => Promise<void>;
+  allowStart?: boolean;
 }) {
   const template = DAY_TEMPLATES[templateDay];
   const planned = dayTemplateForDate(templateDay, date, { logs: history, hold: true });
@@ -188,10 +190,13 @@ export function HomeScreen({
               : 'Add Mon 23 Nov to the log'}
           </button>
         ) : null}
-        {planned.slots.length > 0 ? (
+        {planned.slots.length > 0 && allowStart ? (
           <button type="button" className="btn btn-primary btn-block" onClick={onStart}>
             {draft ? 'Replace draft & start' : 'Start session'}
           </button>
+        ) : null}
+        {planned.slots.length > 0 && !allowStart ? (
+          <p className="muted">Preview only. Start stays on today’s session.</p>
         ) : null}
       </section>
 

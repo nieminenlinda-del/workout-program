@@ -15,7 +15,11 @@ import { UpdateBanner } from './components/UpdateBanner';
 import { APP_BUILD_LABEL } from './pwaCache';
 import { useRepository, useSessionFlow, type AppView } from './hooks/useSessionFlow';
 import { DEFAULT_TEMPLATE_DAY } from './data/templates';
-import { canonicalTemplateDay, defaultTemplateDayForDate, todayIsoDate } from './domain/templateDay';
+import {
+  canonicalTemplateDay,
+  defaultTemplateDayForDate,
+  todayIsoDate,
+} from './domain/templateDay';
 import type { CanonicalTemplateDay } from './types/session';
 import {
   buildSessionBackup,
@@ -31,6 +35,7 @@ export default function App() {
   );
   const [intervalBack, setIntervalBack] = useState<Extract<AppView, 'home' | 'workout'>>('home');
   const date = todayIsoDate();
+  const [planDate, setPlanDate] = useState(date);
   const demoOs =
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('demo') === 'os';
   const wideShell = viewWide(flow.view);
@@ -82,13 +87,17 @@ export default function App() {
       <TimerCueFlash />
       {view === 'home' ? (
         <HomeScreen
-          date={date}
+          date={planDate}
+          allowStart={planDate === date}
           templateDay={templateDay}
           onTemplateDay={setTemplateDay}
           draft={flow.draft}
           history={flow.history}
           historyCount={flow.history.length}
-          onStart={() => void flow.startSession(templateDay)}
+          onStart={() => {
+            if (planDate !== date) return;
+            void flow.startSession(templateDay);
+          }}
           onResume={() => {
             if (flow.draft) {
               setTemplateDay(canonicalTemplateDay(flow.draft.template_day));
@@ -144,10 +153,19 @@ export default function App() {
           repo={repo}
           date={date}
           demo={demoOs}
-          onToday={() => flow.setView('home')}
+          onToday={() => {
+            setPlanDate(date);
+            flow.setView('home');
+          }}
           onLog={() => flow.setView('history')}
           onHealth={() => flow.setView('health')}
           onPlan={() => flow.setView('dashboard')}
+          onOpenDay={(nextDate) => {
+            setPlanDate(nextDate);
+            const letter = defaultTemplateDayForDate(nextDate);
+            if (letter) setTemplateDay(letter);
+            flow.setView('home');
+          }}
         />
       ) : null}
 

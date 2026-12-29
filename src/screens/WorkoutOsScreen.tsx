@@ -49,6 +49,40 @@ function arrowGlyph(arrow: 'up' | 'down' | 'flat' | 'none'): string {
   return '·';
 }
 
+function AgendaDay({
+  day,
+}: {
+  day: {
+    heading: string;
+    title: string;
+    kind: string;
+    isToday: boolean;
+    done: boolean;
+    lines: { name: string; detail: string }[];
+  };
+}) {
+  return (
+    <>
+      <div className="os-agenda-top">
+        <strong>
+          {day.heading} · {day.title}
+        </strong>
+        <span>
+          {day.isToday ? 'Today' : ''}
+          {day.done ? `${day.isToday ? ' · ' : ''}Done` : ''}
+        </span>
+      </div>
+      {day.kind === 'train'
+        ? day.lines.map((line) => (
+            <p key={line.name + line.detail} className="dash-load">
+              <strong>{line.name}</strong> {line.detail}
+            </p>
+          ))
+        : null}
+    </>
+  );
+}
+
 function EmptyImport({ metric }: { metric: string }) {
   return (
     <p className="os-empty">
@@ -65,6 +99,7 @@ export function WorkoutOsScreen({
   onLog,
   onHealth,
   onPlan,
+  onOpenDay = () => undefined,
 }: {
   repo: SessionRepository;
   date: string;
@@ -73,6 +108,7 @@ export function WorkoutOsScreen({
   onLog: () => void;
   onHealth: () => void;
   onPlan: () => void;
+  onOpenDay?: (date: string) => void;
 }) {
   const [sessions, setSessions] = useState<SessionLog[]>([]);
   const [weights, setWeights] = useState<BodyweightEntry[]>([]);
@@ -286,6 +322,29 @@ export function WorkoutOsScreen({
       {!ready ? <p className="muted">Loading the command center…</p> : null}
 
       <div className="os-grid">
+        <section className="card os-card os-span-all" id="os-upcoming">
+          <p className="kicker">Upcoming</p>
+          <h2>Next 14 days</h2>
+          <ol className="os-agenda">
+            {model.upcoming.map((day) => (
+              <li
+                key={day.date}
+                className={`os-agenda-day ${day.kind} ${day.isToday ? 'today' : ''} ${day.done ? 'done' : ''}`}
+              >
+                {day.canPreview ? (
+                  <button type="button" className="os-agenda-btn" onClick={() => onOpenDay(day.date)}>
+                    <AgendaDay day={day} />
+                  </button>
+                ) : (
+                  <div className="os-agenda-btn">
+                    <AgendaDay day={day} />
+                  </div>
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
+
         <section className="card os-card os-span-2" id="os-today">
           <p className="kicker">Readiness / today</p>
           <h2>{model.today.title}</h2>

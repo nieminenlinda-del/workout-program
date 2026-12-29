@@ -28,6 +28,7 @@ import type { HealthOsSnapshot, DailyMetric } from '../health/osMetrics';
 import { isAssistedLoad, isTimedHold } from '../types/exercises';
 import { TESTED_1RM } from '../types/phase2';
 import type { CanonicalTemplateDay, SessionLog } from '../types/session';
+import { upcomingAgenda, type UpcomingDay } from './upcomingPlan';
 
 export const OS_IMPORT_HINT =
   'Daily Apple Health arrives as an encrypted snapshot. Enter the Health sync passphrase on this device. A manual Health import still works if you need it.';
@@ -155,6 +156,7 @@ export interface WorkoutOsModel {
   recent: RecentWorkoutOs[];
   lifestyle: { days: LifestyleDay[]; empty: boolean };
   program: { label: string; lines: string[] };
+  upcoming: UpcomingDay[];
   healthEmpty: boolean;
 }
 
@@ -577,6 +579,7 @@ export function buildWorkoutOsModel(input: {
     recent: recentWorkouts(input.logs, 5, input.healthByDay),
     lifestyle: { days: lifestyle, empty: lifestyleEmpty },
     program: programBlockOs(input.asOf),
+    upcoming: upcomingAgenda(input.asOf, input.logs),
     healthEmpty: !input.health.hasAnyHealth,
   };
 }

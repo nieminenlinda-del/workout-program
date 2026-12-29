@@ -4,14 +4,14 @@ export function AppTabs({
   onDashboard,
   onLog,
 }: {
-  current: 'today' | 'dashboard' | 'log';
+  current: 'os' | 'today' | 'dashboard' | 'log';
   onToday: () => void;
   onDashboard: () => void;
   onLog: () => void;
 }) {
   const tabs = [
+    { id: 'os' as const, label: 'OS', onClick: onDashboard },
     { id: 'today' as const, label: 'Today', onClick: onToday },
-    { id: 'dashboard' as const, label: 'Dashboard', onClick: onDashboard },
     { id: 'log' as const, label: 'Log', onClick: onLog },
   ];
   return (
@@ -20,7 +20,7 @@ export function AppTabs({
         <button
           key={tab.id}
           type="button"
-          className={`dash-tab ${current === tab.id ? 'on' : ''}`}
+          className={`dash-tab ${current === tab.id || (current === 'dashboard' && tab.id === 'os') ? 'on' : ''}`}
           aria-current={current === tab.id ? 'page' : undefined}
           onClick={tab.onClick}
         >

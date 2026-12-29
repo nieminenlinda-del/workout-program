@@ -21,6 +21,8 @@ export function buildSample(input: {
   startDate: string;
   endDate: string;
   workoutId?: string;
+  /** Override Helsinki bucket. Sleep uses the wake day (`endDate`). */
+  day?: string;
 }): HealthSample {
   const id = makeSampleId(input);
   const sample: HealthSample = {
@@ -31,7 +33,7 @@ export function buildSample(input: {
     value: input.value,
     startDate: input.startDate,
     endDate: input.endDate,
-    day: helsinkiDay(input.startDate),
+    day: input.day ?? helsinkiDay(input.startDate),
   };
   if (input.workoutId) sample.workoutId = input.workoutId;
   else if (input.type === 'HKWorkout') sample.workoutId = id;

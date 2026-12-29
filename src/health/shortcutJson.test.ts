@@ -40,6 +40,38 @@ describe('iOS Shortcuts JSON', () => {
         sources: ['ActivitySummary', 'Apple Watch'],
       },
     ]);
+    expect(parsed.samples).toEqual([]);
+  });
+
+  it('reads optional OS metrics from a newer Shortcuts day without requiring them', () => {
+    const parsed = parseShortcutPayload({
+      ...canonical,
+      days: [
+        {
+          date: '2026-12-28',
+          active_kcal: 410,
+          resting_hr: 56,
+          hrv_ms: 61,
+          sleep_hours: 7.5,
+          steps: 8400,
+          weight_kg: 61.1,
+          dietary_kcal: 2240,
+          protein_g: 146,
+        },
+      ],
+    });
+    expect(parsed.days[0]?.active_kcal).toBe(410);
+    expect(parsed.samples.map((sample) => sample.type)).toEqual(
+      expect.arrayContaining([
+        'HKQuantityTypeIdentifierRestingHeartRate',
+        'HKQuantityTypeIdentifierHeartRateVariabilitySDNN',
+        'HKCategoryTypeIdentifierSleepAnalysis',
+        'HKQuantityTypeIdentifierStepCount',
+        'HKQuantityTypeIdentifierBodyMass',
+        'HKQuantityTypeIdentifierDietaryEnergyConsumed',
+        'HKQuantityTypeIdentifierDietaryProtein',
+      ]),
+    );
   });
 
   it('prefers ActivitySummary kcal when it disagrees with active_kcal', () => {

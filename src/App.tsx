@@ -9,6 +9,7 @@ import { IntervalTimerScreen } from './screens/IntervalTimerScreen';
 import { HealthScreen } from './screens/HealthScreen';
 import { BlockPreviewScreen } from './screens/BlockPreviewScreen';
 import { DashboardScreen } from './screens/DashboardScreen';
+import { WorkoutOsScreen } from './screens/WorkoutOsScreen';
 import { TimerCueFlash } from './components/TimerCueFlash';
 import { UpdateBanner } from './components/UpdateBanner';
 import { APP_BUILD_LABEL } from './pwaCache';
@@ -30,6 +31,9 @@ export default function App() {
   );
   const [intervalBack, setIntervalBack] = useState<Extract<AppView, 'home' | 'workout'>>('home');
   const date = todayIsoDate();
+  const demoOs =
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('demo') === 'os';
+  const wideShell = viewWide(flow.view);
 
   const openInterval = (from: 'home' | 'workout') => {
     window.scrollTo(0, 0);
@@ -45,7 +49,7 @@ export default function App() {
   };
 
   const needsDraft = flow.view === 'readiness' || flow.view === 'workout' || flow.view === 'save';
-  const view = needsDraft && !flow.draft ? 'home' : flow.view;
+  const view = needsDraft && !flow.draft ? 'os' : flow.view;
 
   useLayoutEffect(() => {
     const reset = () => {
@@ -73,7 +77,7 @@ export default function App() {
   }
 
   return (
-    <div className="shell">
+    <div className={`shell ${wideShell || view === 'os' || view === 'dashboard' ? 'shell-wide' : ''}`}>
       <UpdateBanner />
       <TimerCueFlash />
       {view === 'home' ? (
@@ -92,7 +96,7 @@ export default function App() {
             flow.resumeSession();
           }}
           onHistory={() => flow.setView('history')}
-          onDashboard={() => flow.setView('dashboard')}
+          onDashboard={() => flow.setView('os')}
           onBlockPreview={() => flow.setView('blockPreview')}
           onInterval={() => openInterval('home')}
           onHealth={() => flow.setView('health')}
@@ -135,6 +139,18 @@ export default function App() {
         />
       ) : null}
 
+      {view === 'os' ? (
+        <WorkoutOsScreen
+          repo={repo}
+          date={date}
+          demo={demoOs}
+          onToday={() => flow.setView('home')}
+          onLog={() => flow.setView('history')}
+          onHealth={() => flow.setView('health')}
+          onPlan={() => flow.setView('dashboard')}
+        />
+      ) : null}
+
       {view === 'dashboard' ? (
         <DashboardScreen
           repo={repo}
@@ -148,7 +164,7 @@ export default function App() {
         <HistoryScreen
           sessions={flow.history}
           onBack={() => flow.setView('home')}
-          onDashboard={() => flow.setView('dashboard')}
+          onDashboard={() => flow.setView('os')}
           onOpen={flow.openDetail}
           onExport={() => {
             void (async () => {
@@ -185,16 +201,20 @@ export default function App() {
       ) : null}
 
       {flow.view === 'health' ? (
-        <HealthScreen onBack={() => flow.setView('home')} />
+        <HealthScreen onBack={() => flow.setView('os')} />
       ) : null}
 
       {view === 'blockPreview' ? (
         <BlockPreviewScreen
           asOf={date}
           history={flow.history}
-          onBack={() => flow.setView('home')}
+          onBack={() => flow.setView('os')}
         />
       ) : null}
     </div>
   );
+}
+
+function viewWide(view: AppView): boolean {
+  return view === 'os' || view === 'dashboard';
 }

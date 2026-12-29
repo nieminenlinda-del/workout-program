@@ -15,6 +15,7 @@ import {
 import { nov23DiagnosticsJson, nov23SessionIsComplete, repairNov23Session, seedNov23Session } from '../domain/nov23Session';
 
 export type AppView =
+  | 'os'
   | 'home'
   | 'dashboard'
   | 'readiness'
@@ -31,7 +32,7 @@ export function useRepository(): SessionRepository {
 }
 
 export function useSessionFlow(repo: SessionRepository) {
-  const [view, setView] = useState<AppView>('home');
+  const [view, setView] = useState<AppView>('os');
   const [draft, setDraft] = useState<SessionDraft | null>(null);
   const [history, setHistory] = useState<SessionDraft[]>([]);
   const [detail, setDetail] = useState<SessionDraft | null>(null);
@@ -121,7 +122,7 @@ export function useSessionFlow(repo: SessionRepository) {
       await repo.clearDraft();
       setDraft(null);
       await refreshHistory();
-      setView('home');
+      setView('os');
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : 'Could not save session');
     }

@@ -4,6 +4,13 @@ export type HealthSampleType =
   | 'HKQuantityTypeIdentifierActiveEnergyBurned'
   | 'HKQuantityTypeIdentifierBasalEnergyBurned'
   | 'HKQuantityTypeIdentifierHeartRate'
+  | 'HKQuantityTypeIdentifierRestingHeartRate'
+  | 'HKQuantityTypeIdentifierHeartRateVariabilitySDNN'
+  | 'HKQuantityTypeIdentifierStepCount'
+  | 'HKQuantityTypeIdentifierBodyMass'
+  | 'HKQuantityTypeIdentifierDietaryEnergyConsumed'
+  | 'HKQuantityTypeIdentifierDietaryProtein'
+  | 'HKCategoryTypeIdentifierSleepAnalysis'
   | 'HKWorkout'
   | 'HKActivitySummary'
   | string;

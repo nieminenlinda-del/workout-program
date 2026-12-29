@@ -25,7 +25,8 @@ export async function importShortcutJson(
 ): Promise<ShortcutImportResult> {
   const text = await readBlobText(file);
   const parsed = parseShortcutJsonText(text);
-  await repo.putDaily(parsed.days);
+  if (parsed.days.length > 0) await repo.putDaily(parsed.days);
+  if (parsed.samples.length > 0) await repo.putSamples(parsed.samples);
 
   const fileName =
     options.fileName ??
@@ -35,7 +36,7 @@ export async function importShortcutJson(
     id: IMPORT_META_KEY,
     lastImportAt: (options.now ?? new Date()).toISOString(),
     sampleCount: await repo.countSamples(),
-    newSamples: parsed.days.length,
+    newSamples: parsed.days.length + parsed.samples.length,
     duplicateSamples: 0,
   };
   if (parsed.exportedAt) meta.exportDate = parsed.exportedAt;

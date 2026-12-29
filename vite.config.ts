@@ -52,6 +52,7 @@ export default defineConfig({
         // Leave index.html out of the precache. A cache-first shell is what
         // kept the previous Home Screen bundle on screen after a deploy.
         globPatterns: ['**/*.{js,css,ico,png,svg,woff2,webmanifest}'],
+        globIgnores: ['**/health/**'],
         navigateFallback: null,
         runtimeCaching: [
           {
@@ -62,6 +63,11 @@ export default defineConfig({
               networkTimeoutSeconds: 3,
               expiration: { maxEntries: 4, maxAgeSeconds: 24 * 60 * 60 },
             },
+          },
+          {
+            // Encrypted daily Health snapshot must never be stored by the SW.
+            urlPattern: /\/workout-program\/health\/snapshot\.enc\.json(?:\?.*)?$/,
+            handler: 'NetworkOnly',
           },
         ],
       },

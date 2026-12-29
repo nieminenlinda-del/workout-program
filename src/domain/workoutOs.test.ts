@@ -1,0 +1,91 @@
+import { describe, expect, it } from 'vitest';
+import { emptyHealthOsSnapshot } from '../health/osMetrics';
+import { OS_DEMO_SESSIONS, demoHealthSnapshot } from '../os/demoFixture';
+import { musclesForExercise, muscleSetsInWindow } from './muscleMap';
+import {
+  DEC18_TEST,
+  OS_IMPORT_HINT,
+  buildWorkoutOsModel,
+  movingAverage7,
+  readinessFromHealth,
+  recentWorkouts,
+  strengthOs,
+  trendVsBaseline,
+  weeklyVolume,
+} from './workoutOs';
+import { TESTED_1RM } from '../types/phase2';
+
+describe('muscle mapping', () => {
+  it('maps squat, bench, deadlift, pulldowns, and bird dogs to the named groups', () => {
+    expect(musclesForExercise('squat_low_bar')).toEqual(['quads', 'glutes', 'core']);
+    expect(musclesForExercise('bench_regular')).toEqual(['chest', 'triceps', 'front_delts']);
+    expect(musclesForExercise('deadlift_conventional')).toEqual([
+      'hamstrings',
+      'glutes',
+      'lower_back',
+      'upper_back',
+    ]);
+    expect(musclesForExercise('lat_pulldown_band')).toEqual(['lats', 'biceps']);
+    expect(musclesForExercise('bird_dog')).toEqual(['core', 'glutes']);
+  });
+
+  it('counts last-7-day work sets on the demo log without inventing sessions', () => {
+    const counts = muscleSetsInWindow(OS_DEMO_SESSIONS, '2026-12-29', 7);
+    expect(counts.quads).toBeGreaterThan(0);
+    expect(counts.lats).toBeGreaterThan(0);
+    expect(counts.core).toBeGreaterThan(0);
+    expect(muscleSetsInWindow([], '2026-12-29', 7).chest).toBe(0);
+  });
+});
+
+describe('volume, trends, and empty states', () => {
+  it('rolls weekly tonnage from logged work sets and keeps the 18 Dec tested total', () => {
+    const weeks = weeklyVolume(OS_DEMO_SESSIONS, '2026-12-29', 8);
+    expect(weeks).toHaveLength(8);
+    expect(weeks.some((week) => week.tonnage > 0)).toBe(true);
+    expect(strengthOs(OS_DEMO_SESSIONS).testedTotalKg).toBe(240);
+    expect(DEC18_TEST).toMatchObject({ squat_kg: 85, bench_kg: 55, deadlift_kg: 100, total_kg: 240 });
+    expect(TESTED_1RM.bench_kg).toBe(57.5);
+  });
+
+  it('computes a 7-day moving average and a heart trend against baseline', () => {
+    const avg = movingAverage7([
+      { date: '2026-12-23', kg: 61 },
+      { date: '2026-12-24', kg: 61.2 },
+      { date: '2026-12-25', kg: 61.4 },
+    ]);
+    expect(avg.at(-1)?.average7).toBeCloseTo(61.2, 5);
+    const health = demoHealthSnapshot('2026-12-29');
+    const trend = trendVsBaseline(health.hrv, '2026-12-29', 30, true);
+    expect(trend.series.length).toBeGreaterThan(7);
+    expect(trend.latest).not.toBeNull();
+  });
+
+  it('returns empty readiness and lifestyle when Health has not been imported', () => {
+    const empty = emptyHealthOsSnapshot();
+    const readiness = readinessFromHealth(empty, '2026-12-29');
+    expect(readiness.score).toBeNull();
+    expect(readiness.missing).toEqual(['HRV', 'resting HR', 'sleep']);
+    const model = buildWorkoutOsModel({
+      asOf: '2026-12-29',
+      logs: [],
+      health: empty,
+      weeklyWeight: [],
+    });
+    expect(model.healthEmpty).toBe(true);
+    expect(model.weight.empty).toBe(true);
+    expect(model.lifestyle.empty).toBe(true);
+    expect(model.recent).toEqual([]);
+    expect(OS_IMPORT_HINT).toMatch(/Health sync passphrase/);
+    expect(recentWorkouts([])).toEqual([]);
+  });
+
+  it('builds a readiness score from imported HRV, resting HR, and sleep', () => {
+    const health = demoHealthSnapshot('2026-12-29');
+    const readiness = readinessFromHealth(health, '2026-12-29');
+    expect(readiness.score).toBeGreaterThan(0);
+    expect(readiness.parts.hrv).not.toBeNull();
+    expect(readiness.parts.restingHr).not.toBeNull();
+    expect(readiness.parts.sleepHours).not.toBeNull();
+  });
+});

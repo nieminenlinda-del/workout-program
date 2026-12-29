@@ -73,6 +73,13 @@ export function createHealthIndexedDbRepository(): HealthRepository {
       const db = await getDb();
       return db.getAllFromIndex('health_samples', 'by-day-type', [day, type]);
     },
+    async listByTypeRange(type, startDay, endDay) {
+      const db = await getDb();
+      const rows = await db.getAllFromIndex('health_samples', 'by-type', type);
+      return rows
+        .filter((row) => row.day && row.day >= startDay && row.day <= endDay)
+        .sort((a, b) => a.startDate.localeCompare(b.startDate));
+    },
     async putDaily(rows) {
       const db = await getDb();
       const tx = db.transaction('daily_active_energy', 'readwrite');

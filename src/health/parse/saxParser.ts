@@ -1,6 +1,12 @@
 import { SaxesParser } from 'saxes';
-import { INGEST_RECORD_TYPES, SAMPLE_TYPE } from '../constants';
-import { endOfHelsinkiDayIso, parseDateComponents, startOfHelsinkiDayIso, tryParseHealthDate } from '../dates';
+import { INGEST_CATEGORY_TYPES, INGEST_RECORD_TYPES, SAMPLE_TYPE } from '../constants';
+import {
+  endOfHelsinkiDayIso,
+  helsinkiDay,
+  parseDateComponents,
+  startOfHelsinkiDayIso,
+  tryParseHealthDate,
+} from '../dates';
 import { buildSample } from '../dedupe';
 import type { HealthSample } from '../types';
 import { DoctypeStripper } from './stripDoctype';
@@ -30,9 +36,26 @@ function finiteNumber(raw: string | undefined): number | undefined {
   return Number.isFinite(value) ? value : undefined;
 }
 
+const ASLEEP_VALUES = new Set([
+  'HKCategoryValueSleepAnalysisAsleep',
+  'HKCategoryValueSleepAnalysisAsleepUnspecified',
+  'HKCategoryValueSleepAnalysisAsleepCore',
+  'HKCategoryValueSleepAnalysisAsleepDeep',
+  'HKCategoryValueSleepAnalysisAsleepREM',
+  '1',
+  '3',
+  '4',
+  '5',
+]);
+
 function emitQuantity(attrs: Record<string, string>, onSample: (sample: HealthSample) => void): void {
   const type = attrs.type;
-  if (!type || !INGEST_RECORD_TYPES.has(type)) return;
+  if (!type) return;
+  if (INGEST_CATEGORY_TYPES.has(type)) {
+    emitSleep(attrs, onSample);
+    return;
+  }
+  if (!INGEST_RECORD_TYPES.has(type)) return;
   const start = tryParseHealthDate(attrs.startDate ?? '');
   const end = tryParseHealthDate(attrs.endDate ?? attrs.startDate ?? '');
   if (!start || !end) return;
@@ -46,6 +69,27 @@ function emitQuantity(attrs: Record<string, string>, onSample: (sample: HealthSa
       value,
       startDate: start.toISOString(),
       endDate: end.toISOString(),
+    }),
+  );
+}
+
+function emitSleep(attrs: Record<string, string>, onSample: (sample: HealthSample) => void): void {
+  const raw = attrs.value ?? '';
+  if (!ASLEEP_VALUES.has(raw) && !raw.toLowerCase().includes('asleep')) return;
+  const start = tryParseHealthDate(attrs.startDate ?? '');
+  const end = tryParseHealthDate(attrs.endDate ?? attrs.startDate ?? '');
+  if (!start || !end) return;
+  const minutes = (end.getTime() - start.getTime()) / 60000;
+  if (!(minutes > 0) || minutes > 24 * 60) return;
+  onSample(
+    buildSample({
+      type: SAMPLE_TYPE.SleepAnalysis,
+      sourceName: attrs.sourceName ?? '',
+      unit: 'min',
+      value: Math.round(minutes * 10) / 10,
+      startDate: start.toISOString(),
+      endDate: end.toISOString(),
+      day: helsinkiDay(end),
     }),
   );
 }

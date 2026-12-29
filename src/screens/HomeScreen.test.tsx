@@ -295,7 +295,7 @@ describe('HomeScreen Mon 23 Nov fix', () => {
     expect(today.container.textContent).toContain('3 × 10 each side @ 7 RPE');
     expect(today.container.textContent).toContain('One-arm DB press');
     expect(today.container.textContent).toContain('2–3 sets each side');
-    expect(today.container.textContent).toContain('Build v18 · 29 Dec');
+    expect(today.container.textContent).toContain('Build v19 · 29 Dec');
     expect(today.container.querySelector('[data-testid="seed-nov23"]')?.textContent).toBe(
       'Add Mon 23 Nov to the log',
     );
@@ -351,7 +351,7 @@ describe('HomeScreen taper and 1RM week', () => {
     expect(monday.container.textContent).toContain('About RPE 6. No accessories.');
     expect(monday.container.textContent).toContain('No weight cut.');
     expect(monday.container.textContent).toContain('plate depth cue');
-    expect(monday.container.textContent).toContain('Build v18 · 29 Dec');
+    expect(monday.container.textContent).toContain('Build v19 · 29 Dec');
 
     const friday = mount(<HomeScreen {...homeProps({ date: '2026-12-18', templateDay: 'D' })} />);
     nodes.push(friday);
@@ -398,7 +398,7 @@ describe('HomeScreen post-test recovery week', () => {
     expect(monday.container.textContent).toContain('Bird dogs');
     expect(monday.container.textContent).toContain('All easy, RPE 5–6.');
     expect(monday.container.textContent).toContain('Drop to 50 kg if warm-ups feel sluggish');
-    expect(monday.container.textContent).toContain('Build v18 · 29 Dec');
+    expect(monday.container.textContent).toContain('Build v19 · 29 Dec');
 
     const tuesday = mount(<HomeScreen {...homeProps({ date: '2026-12-22', templateDay: 'B' })} />);
     nodes.push(tuesday);
@@ -445,7 +445,7 @@ describe('HomeScreen Holiday Bridge Week', () => {
     expect(monday.container.textContent).toContain('All easy, ~RPE 6.');
     expect(monday.container.textContent).toContain('Smooth technique work. Plate depth cue.');
     expect(monday.container.textContent).toContain('37.5–40 kg');
-    expect(monday.container.textContent).toContain('Build v18 · 29 Dec');
+    expect(monday.container.textContent).toContain('Build v19 · 29 Dec');
 
     const tuesday = mount(<HomeScreen {...homeProps({ date: '2026-12-29', templateDay: 'B' })} />);
     nodes.push(tuesday);

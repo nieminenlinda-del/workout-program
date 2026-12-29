@@ -1,5 +1,14 @@
+import { useMemo, useState } from 'react';
 import type { DailyMetric } from '../../health/osMetrics';
-import type { HeatDay, WeekVolume, WeightPoint } from '../../domain/workoutOs';
+import {
+  calendarMonth,
+  shiftMonth,
+  type CalendarCell,
+  type HeatDay,
+  type WeekVolume,
+  type WeightPoint,
+} from '../../domain/workoutOs';
+import type { SessionLog } from '../../types/session';
 
 export function Sparkline({
   points,
@@ -111,16 +120,79 @@ export function BarChart({ weeks, ariaLabel }: { weeks: readonly WeekVolume[]; a
   );
 }
 
-export function Heatmap({ days }: { days: readonly HeatDay[] }) {
+export function Heatmap({
+  days,
+  asOf,
+  logs = [],
+  healthDates,
+}: {
+  days: readonly HeatDay[];
+  asOf: string;
+  logs?: readonly SessionLog[];
+  healthDates?: ReadonlySet<string>;
+}) {
+  const initialYear = Number(asOf.slice(0, 4));
+  const initialMonth = Number(asOf.slice(5, 7));
+  const [cursor, setCursor] = useState({ year: initialYear, month: initialMonth });
+  const [picked, setPicked] = useState<CalendarCell | null>(null);
+  const health = healthDates ?? new Set(days.filter((day) => day.healthWorkout).map((day) => day.date));
+  const month = useMemo(
+    () => calendarMonth(cursor.year, cursor.month, asOf, logs, health),
+    [cursor.year, cursor.month, asOf, logs, health],
+  );
+
   return (
-    <div className="os-heat" role="img" aria-label="Workout consistency heatmap">
-      {days.map((day) => (
-        <i
-          key={day.date}
-          title={day.date}
-          className={day.logged ? 'logged' : day.scheduled ? 'miss' : 'rest'}
-        />
-      ))}
+    <div className="os-cal">
+      <div className="os-cal-nav">
+        <button
+          type="button"
+          className="btn btn-ghost btn-slim"
+          onClick={() => setCursor((current) => shiftMonth(current.year, current.month, -1))}
+        >
+          Prev
+        </button>
+        <h3 className="os-cal-month">{month.label}</h3>
+        <button
+          type="button"
+          className="btn btn-ghost btn-slim"
+          onClick={() => setCursor((current) => shiftMonth(current.year, current.month, 1))}
+        >
+          Next
+        </button>
+      </div>
+      <div className="os-cal-weekdays" aria-hidden="true">
+        {month.weekdays.map((day) => (
+          <span key={day}>{day}</span>
+        ))}
+      </div>
+      <div className="os-heat" role="grid" aria-label={`${month.label} workout calendar`}>
+        {month.cells.map((cell) => (
+          <button
+            key={cell.date + String(cell.inMonth)}
+            type="button"
+            role="gridcell"
+            title={cell.inMonth ? `${cell.date} · ${cell.label}` : undefined}
+            disabled={!cell.inMonth}
+            className={[
+              cell.inMonth ? '' : 'out',
+              cell.logged ? 'logged' : cell.scheduled ? 'miss' : 'rest',
+              cell.isToday ? 'today' : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+            onClick={() => cell.inMonth && setPicked(cell)}
+          >
+            {cell.inMonth ? cell.day : ''}
+          </button>
+        ))}
+      </div>
+      {picked ? (
+        <p className="dash-note">
+          {picked.date} · {picked.label}
+        </p>
+      ) : (
+        <p className="dash-note">Tap a day for the date and workout name.</p>
+      )}
     </div>
   );
 }

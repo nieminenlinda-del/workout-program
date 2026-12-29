@@ -496,9 +496,9 @@ export function WorkoutOsScreen({
         <section className="card os-card" id="os-heat">
           <p className="kicker">Consistency</p>
           <h2>Workout calendar</h2>
-          <Heatmap days={model.heatmap} />
+          <Heatmap days={model.heatmap} asOf={date} logs={sessions} healthDates={healthDates} />
           <p className="dash-note">
-            Filled days are a logged Linda Lift session, an Apple Health workout, or both on the same day.
+            Amber days are a logged Linda Lift session, an Apple Health workout, or both on the same day.
           </p>
         </section>
 

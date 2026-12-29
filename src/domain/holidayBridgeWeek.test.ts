@@ -182,7 +182,7 @@ describe('28 Dec 2026–3 Jan 2027 Holiday Bridge Week', () => {
     expect(TESTED_1RM).toEqual({ squat_kg: 85, bench_kg: 57.5, deadlift_kg: 100 });
     expect(HOLIDAY_BRIDGE_EASY).toMatch(/RPE 6/);
     expect(HOLIDAY_BRIDGE_REST).toMatch(/Holiday rest/);
-    expect(APP_BUILD_LABEL).toBe('Build v18 · 29 Dec');
-    expect(PWA_CACHE_ID).toBe('linda-lift-v18');
+    expect(APP_BUILD_LABEL).toBe('Build v19 · 29 Dec');
+    expect(PWA_CACHE_ID).toBe('linda-lift-v19');
   });
 });

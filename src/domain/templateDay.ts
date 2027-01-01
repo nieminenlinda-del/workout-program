@@ -44,6 +44,11 @@ export const TEMPLATE_DAY_DATE_OVERRIDE: Readonly<Record<string, CanonicalTempla
   '2027-01-01': 'rest',
   '2027-01-02': 'rest',
   '2027-01-03': 'rest',
+  // Pre-op taper: Tue 2, Thu 4 and Sat 6 Feb 2027 are rest. Wed 3 is a training day.
+  '2027-02-02': 'rest',
+  '2027-02-03': 'C',
+  '2027-02-04': 'rest',
+  '2027-02-06': 'rest',
 };
 
 const LETTER_BY_UTC_WEEKDAY: Record<number, CanonicalTemplateDay | undefined> = {
@@ -92,6 +97,8 @@ export function calendarTemplateDay(
   if (role === 'pull') return 'C';
   const override = TEMPLATE_DAY_DATE_OVERRIDE[day];
   if (override) return override;
+  // From surgery week onward, no lifting is scheduled until a return plan is added.
+  if (day >= '2027-02-07') return 'rest';
   return LETTER_BY_UTC_WEEKDAY[utcWeekday(day)] ?? 'rest';
 }
 

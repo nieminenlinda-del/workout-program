@@ -13,6 +13,7 @@ import { testWeekRole } from './testWeek';
 import { isTaperLoadDay } from './taperWeek';
 import { isPostTestRecoveryLoadDay } from './postTestRecoveryWeek';
 import { isHolidayBridgeLoadDay } from './holidayBridgeWeek';
+import { isPreopTaper } from './block2027';
 import { canonicalTemplateDay, todayIsoDate } from './templateDay';
 import { withComputedLight } from './readiness';
 import { attachWarmups, warmupKindFor } from './warmupLadder';
@@ -89,7 +90,8 @@ export function createDraftSession(
     isTestWeekTrainingDay(date) ||
     isTaperLoadDay(date) ||
     isPostTestRecoveryLoadDay(date) ||
-    isHolidayBridgeLoadDay(date)
+    isHolidayBridgeLoadDay(date) ||
+    isPreopTaper(date)
       ? { counts_toward_tm: false as const }
       : {}),
     status: 'draft',

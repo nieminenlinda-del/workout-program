@@ -39,6 +39,7 @@ import { buildWeekTemplate, isBuildWeekDay } from './buildWeek';
 import { isTaperWeekDay, taperWeekTemplate } from './taperWeek';
 import { isPostTestRecoveryWeekDay, postTestRecoveryWeekTemplate } from './postTestRecoveryWeek';
 import { holidayBridgeWeekTemplate, isHolidayBridgeWeekDay } from './holidayBridgeWeek';
+import { block2027Template, isBlock2027Day } from './block2027';
 import { calendarYmd } from './lastPerformance';
 import { isProgressionFrozen } from './testWeek';
 
@@ -230,8 +231,8 @@ export function t1PrescriptionFor(
  * 21–27 Dec 2026 is the post-test recovery week. Mon and Tue replace that day’s
  * letter. Wed–Sun are Christmas rest for every letter.
  * 28 Dec 2026–3 Jan 2027 is Holiday Bridge Week. Mon and Tue replace that day’s
- * letter. Wed 30 Dec–Sun 3 Jan are rest for every letter. 2027 Block 1 is not
- * added here.
+ * letter. Wed 30 Dec–Sun 3 Jan are rest for every letter.
+ * 4–31 Jan 2027 is Block 1. 1–6 Feb is the pre-op taper. From 7 Feb, no lifting.
  */
 export function applyProgramWeek(
   template: DayTemplate,
@@ -248,6 +249,14 @@ export function applyProgramWeek(
   if (isTaperWeekDay(asOf, template.id)) return taperWeekTemplate(template, asOf);
   if (isPostTestRecoveryWeekDay(asOf, template.id)) return postTestRecoveryWeekTemplate(template, asOf);
   if (isHolidayBridgeWeekDay(asOf, template.id)) return holidayBridgeWeekTemplate(template, asOf);
+  if (isBlock2027Day(asOf, template.id)) {
+    let next = block2027Template(template, asOf);
+    if (options.hold && next.slots.length > 0) {
+      next = applyHold(template.id, asOf, next, options.logs ?? [], options.testDate);
+      next = applyAccessoryProgress(template.id, asOf, next, options.logs ?? []);
+    }
+    return next;
+  }
 
   const rx = t1PrescriptionFor(template.id, asOf);
   if (!rx) return template;

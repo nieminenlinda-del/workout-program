@@ -3,6 +3,16 @@ import type { CanonicalTemplateDay, SessionLog } from '../types/session';
 import { calendarYmd } from './lastPerformance';
 import { HOLIDAY_BRIDGE_WEEK_END, HOLIDAY_BRIDGE_WEEK_START } from './holidayBridgeWeek';
 import {
+  BLOCK1_2027_END,
+  BLOCK1_2027_START,
+  POST_OP_LABEL,
+  POST_OP_START,
+  POST_OP_WALK,
+  PREOP_TAPER_END,
+  PREOP_TAPER_START,
+  isPostOpRecovery,
+} from './block2027';
+import {
   POST_TEST_RECOVERY_WEEK_END,
   POST_TEST_RECOVERY_WEEK_START,
 } from './postTestRecoveryWeek';
@@ -29,6 +39,9 @@ export function programWindows(): ProgramWindow[] {
     { start: TAPER_WEEK_START, end: TAPER_BACKUP_DATE },
     { start: POST_TEST_RECOVERY_WEEK_START, end: POST_TEST_RECOVERY_WEEK_END },
     { start: HOLIDAY_BRIDGE_WEEK_START, end: HOLIDAY_BRIDGE_WEEK_END },
+    { start: BLOCK1_2027_START, end: BLOCK1_2027_END },
+    { start: PREOP_TAPER_START, end: PREOP_TAPER_END },
+    { start: POST_OP_START, end: '2027-12-31' },
   ];
 }
 
@@ -46,7 +59,7 @@ export function lastProgrammedDate(windows: readonly ProgramWindow[] = programWi
  * When Block 1 weeks are added to app data, sessions replace this pending line.
  */
 export const PROGRAM_MILESTONES: readonly ProgramMilestone[] = [
-  { date: '2027-01-04', label: '2027 Block 1 starts (plan pending review)' },
+  { date: POST_OP_START, label: `${POST_OP_LABEL} ${POST_OP_WALK}` },
 ];
 
 export interface UpcomingLiftLine {
@@ -110,7 +123,7 @@ export function upcomingAgenda(
     const letter = programmed ? defaultTemplateDayForDate(date) : null;
     const done = logged.has(date);
 
-    if (milestone && !programmed) {
+    if (milestone) {
       out.push({
         date,
         heading,
@@ -144,8 +157,8 @@ export function upcomingAgenda(
       out.push({
         date,
         heading,
-        kind: 'rest',
-        title: 'Rest',
+        kind: isPostOpRecovery(date) ? 'milestone' : 'rest',
+        title: isPostOpRecovery(date) ? `${POST_OP_LABEL} ${POST_OP_WALK}` : 'Rest',
         lines: [],
         isToday: date === asOf,
         done: false,

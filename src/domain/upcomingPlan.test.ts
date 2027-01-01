@@ -26,19 +26,18 @@ describe('upcoming agenda', () => {
     expect(logged?.title).toBe('Bridge Day 1');
   });
 
-  it('shows rest days compactly and the 4 Jan milestone without inventing Block 1 sessions', () => {
+  it('shows rest days compactly and Block 1 sessions from 4 Jan', () => {
     const days = upcomingAgenda('2026-12-29', [], 14);
     expect(days.find((day) => day.date === '2026-12-30')).toMatchObject({
       kind: 'rest',
       title: 'Rest',
       canPreview: false,
     });
-    const milestone = days.find((day) => day.date === '2027-01-04');
-    expect(milestone?.kind).toBe('milestone');
-    expect(upcomingLine(milestone!)).toBe('Mon 4 Jan 2027 · 2027 Block 1 starts (plan pending review)');
-    expect(milestone?.lines).toEqual([]);
-    expect(days.find((day) => day.date === '2027-01-05')?.kind).toBe('pending');
-    expect(days.find((day) => day.date === '2027-01-05')?.lines).toEqual([]);
+    const blockStart = days.find((day) => day.date === '2027-01-04');
+    expect(blockStart?.kind).toBe('train');
+    expect(blockStart?.title).toBe('Block 1 · Squat');
+    expect(blockStart?.lines.some((line) => line.name === 'Back squat')).toBe(true);
+    expect(days.find((day) => day.date === '2027-01-05')?.title).toBe('Block 1 · Bench groove');
   });
 
   it('picks up a future program window automatically when one is added to the calendar data', () => {

@@ -13,6 +13,15 @@ import { formatLoad } from './formatLoad';
 import { calendarYmd, isLoggedWorkSet, topWorkSet } from './lastPerformance';
 import { muscleSetsInWindow, type MuscleSetCounts } from './muscleMap';
 import { isHolidayBridgeWeek } from './holidayBridgeWeek';
+import {
+  BLOCK1_MAIN_NOTE,
+  POST_OP_LABEL,
+  POST_OP_WALK,
+  block2027WeekIndex,
+  isBlock2027,
+  isPostOpRecovery,
+  isPreopTaper,
+} from './block2027';
 import { isPostTestRecoveryWeek } from './postTestRecoveryWeek';
 import { isTaperWeek } from './taperWeek';
 import { addCalendarDays, mondayOnOrBefore } from './testWeek';
@@ -649,8 +658,34 @@ export function programBlockOs(asOf: string): { label: string; lines: string[] }
         'Mon 28 Dec · squat 55 × 3 × 5, tempo paused bench, pulldowns, bird dogs',
         'Tue 29 Dec · dead-stop deadlift 65 × 2 × 5, light press, rows or face pulls',
         'Wed 30 Dec–Sun 3 Jan · rest',
-        '2027 Block 1 is not on the calendar yet.',
+        'Block 1 starts Mon 4 Jan.',
       ],
+    };
+  }
+  if (isBlock2027(asOf)) {
+    const week = block2027WeekIndex(asOf);
+    return {
+      label: `Block 1 · Build · week ${week}`,
+      lines: [
+        BLOCK1_MAIN_NOTE,
+        'Mon squat · Tue bench groove · Thu deadlift · Fri bench volume',
+        'Wed, Sat, Sun rest. Weekly loads step up through week 3, then hold in week 4.',
+      ],
+    };
+  }
+  if (isPreopTaper(asOf)) {
+    return {
+      label: 'Pre-op taper',
+      lines: [
+        'Everything RPE 5–6. No heavy squats or deadlifts, no belt or big bracing.',
+        'Mon 1 Feb, Wed 3 Feb, Fri 5 Feb (Sat 6 backup). Other days rest.',
+      ],
+    };
+  }
+  if (isPostOpRecovery(asOf)) {
+    return {
+      label: POST_OP_LABEL,
+      lines: [POST_OP_WALK, 'No lifting sessions are scheduled.'],
     };
   }
   if (isPostTestRecoveryWeek(asOf)) {

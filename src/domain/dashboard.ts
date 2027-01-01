@@ -27,6 +27,17 @@ import {
   holidayBridgeCalloutLines,
   isHolidayBridgeWeek,
 } from './holidayBridgeWeek';
+import {
+  BLOCK1_2027_START,
+  POST_OP_LABEL,
+  POST_OP_START,
+  POST_OP_WALK,
+  PREOP_TAPER_END,
+  PREOP_TAPER_START,
+  block2027CalloutLines,
+  isBlock2027,
+  isPreopTaper,
+} from './block2027';
 import { getMesocycleContext } from './phase2Calendar';
 import { previewPhaseLabel } from './blockPreview';
 import {
@@ -517,12 +528,13 @@ export function thisWeekTargets(asOf: string): WeekTargetDay[] {
         const taperNote = taperCalloutLines(date, 'A').join(' ');
         const recoveryNote = postTestRecoveryCalloutLines(date, 'A').join(' ');
         const bridgeNote = holidayBridgeCalloutLines(date, 'A').join(' ');
-        if (taperNote || recoveryNote || bridgeNote) {
+        const blockNote = block2027CalloutLines(date, 'A').join(' ');
+        if (taperNote || recoveryNote || bridgeNote || blockNote) {
           days.push({
             date,
             heading: `${weekdayName(date)} ${dayMonth(date)} · rest`,
             lines: [],
-            note: taperNote || recoveryNote || bridgeNote,
+            note: taperNote || recoveryNote || bridgeNote || blockNote,
           });
         }
       }
@@ -532,6 +544,7 @@ export function thisWeekTargets(asOf: string): WeekTargetDay[] {
     const recovery = isRecoveryWeek(date);
     const postTestRecovery = isPostTestRecoveryWeek(date);
     const holidayBridge = isHolidayBridgeWeek(date);
+    const block2027 = isBlock2027(date) || isPreopTaper(date);
     const returning = isC1ReturnWeek(date);
     const c2 = isC2Week(date);
     const role = testWeekRole(date);
@@ -544,12 +557,17 @@ export function thisWeekTargets(asOf: string): WeekTargetDay[] {
       date,
       isTest ? 'A' : mapped === 'rest' ? 'A' : mapped,
     ).join(' ');
+    const block2027Note = block2027CalloutLines(
+      date,
+      isTest ? 'A' : mapped === 'rest' ? 'A' : mapped,
+    ).join(' ');
     const lines = template.slots
       .filter(
         (slot) =>
           recovery ||
           postTestRecovery ||
           holidayBridge ||
+          block2027 ||
           returning ||
           slot.role === 'T1' ||
           (c2 && slot.optional),
@@ -573,6 +591,8 @@ export function thisWeekTargets(asOf: string): WeekTargetDay[] {
           ? { note: recoveryWeekNote }
           : bridgeWeekNote
             ? { note: bridgeWeekNote }
+            : block2027Note
+              ? { note: block2027Note }
             : recovery
               ? { note: RECOVERY_RULE }
               : returning
@@ -714,7 +734,7 @@ function holidayBridgeTimelineWeek(today: string): TimelineWeek {
     title: formatWeekRange(start, end),
     badge: current ? 'This week' : 'Bridge',
     badgeKind: current ? 'current' : 'plan',
-    note: 'All easy, ~RPE 6. Wed 30 Dec–Sun 3 Jan is rest. 2027 Block 1 is not on the calendar yet.',
+    note: 'All easy, ~RPE 6. Wed 30 Dec–Sun 3 Jan is rest. Block 1 starts Mon 4 Jan.',
     days: current ? weekDays(start, today) : null,
     lines: [
       'Mon 28 Dec bridge · squat 55 × 3 × 5, tempo paused bench 37.5 × 3 × 5, pulldowns 2–3 easy sets, bird dogs 2–3 easy sets',
@@ -792,14 +812,72 @@ export function dashboardTimeline(asOf: string): TimelineWeek[] {
   weeks.push(taperTimelineWeek(today));
   weeks.push(postTestRecoveryTimelineWeek(today));
   weeks.push(holidayBridgeTimelineWeek(today));
+  weeks.push(...block2027Timeline(today));
   weeks.push({
     id: 'Next',
     title: 'Next goal',
     badge: 'TBD',
     badgeKind: 'gap',
-    note: 'After the test, the mode hook returns to hypertrophy. These meets are not on the training calendar.',
+    note: 'Return to lifting after surgery only per hospital and physio instructions.',
     days: null,
-    lines: NEXT_GOAL.options.map((option) => `${option.name} ${option.when} · ${option.detail}`),
+    lines: [
+      POST_OP_LABEL,
+      POST_OP_WALK,
+      ...NEXT_GOAL.options.map((option) => `${option.name} ${option.when} · ${option.detail}`),
+    ],
+  });
+  return weeks;
+}
+
+function block2027Timeline(today: string): TimelineWeek[] {
+  const weeks: TimelineWeek[] = [];
+  for (let week = 1; week <= 4; week += 1) {
+    const start = addCalendarDays(BLOCK1_2027_START, (week - 1) * 7);
+    const end = addCalendarDays(start, 6);
+    const current = today >= start && today <= end;
+    const squat = dayTemplateForDate('A', start);
+    const bench = dayTemplateForDate('B', addCalendarDays(start, 1));
+    const deadlift = dayTemplateForDate('C', addCalendarDays(start, 3));
+    const volume = dayTemplateForDate('D', addCalendarDays(start, 4));
+    weeks.push({
+      id: `Y${week}`,
+      title: formatWeekRange(start, end),
+      badge: current ? 'This week' : 'Build',
+      badgeKind: current ? 'current' : 'plan',
+      note: 'RPE cap 8, no singles or max attempts. Breathe out on the effort, no hard breath-holding.',
+      days: current ? weekDays(start, today) : null,
+      lines: [
+        `Mon squat · ${t1Brief(squat)}`,
+        `Tue bench groove · ${t1Brief(bench)}`,
+        `Thu deadlift · ${t1Brief(deadlift)}`,
+        `Fri bench volume · ${t1Brief(volume)}`,
+        'Wed, Sat, Sun rest',
+      ],
+    });
+  }
+  const taperCurrent = today >= PREOP_TAPER_START && today <= PREOP_TAPER_END;
+  weeks.push({
+    id: 'PT',
+    title: formatWeekRange(PREOP_TAPER_START, PREOP_TAPER_END),
+    badge: taperCurrent ? 'This week' : 'Taper',
+    badgeKind: taperCurrent ? 'current' : 'plan',
+    note: 'Everything RPE 5–6. No heavy squats or deadlifts, no belt or big bracing.',
+    days: taperCurrent ? weekDays(PREOP_TAPER_START, today) : null,
+    lines: [
+      'Mon 1 Feb · goblet squat or leg press 3×8, DB bench 3×8, cable row 3×10',
+      'Wed 3 Feb · light DB RDL 3×8, machine chest press 3×8, lat pulldown 3×10',
+      'Fri 5 Feb (or Sat 6) · light technique squat, paused bench, face pulls. Last lift before surgery.',
+      'Other days rest',
+    ],
+  });
+  weeks.push({
+    id: 'PO',
+    title: 'From 7 Feb 2027',
+    badge: today >= POST_OP_START ? 'This week' : 'Recovery',
+    badgeKind: today >= POST_OP_START ? 'recovery' : 'plan',
+    note: POST_OP_LABEL,
+    days: null,
+    lines: [POST_OP_WALK, 'No lifting sessions are scheduled.'],
   });
   return weeks;
 }

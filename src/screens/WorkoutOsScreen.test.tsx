@@ -64,9 +64,7 @@ describe('WorkoutOsScreen', () => {
     expect(demo.container.querySelector('#os-recent')?.textContent).toMatch(/RPE 6/);
     expect(demo.container.querySelector('#os-upcoming')?.textContent).toMatch(/Bridge Day 2/);
     expect(demo.container.querySelector('#os-upcoming')?.textContent).toMatch(/Dead-stop deadlift/);
-    expect(demo.container.querySelector('#os-upcoming')?.textContent).toMatch(
-      /2027 Block 1 starts \(plan pending review\)/,
-    );
+    expect(demo.container.querySelector('#os-upcoming')?.textContent).toMatch(/Block 1 · Squat/);
     expect(demo.container.querySelector('#os-heat')?.textContent).toContain('December 2026');
     expect(demo.container.querySelector('#os-heat')?.textContent).toMatch(/Mon/);
     expect(demo.container.querySelector('#os-heat')?.textContent).toMatch(/Sun/);

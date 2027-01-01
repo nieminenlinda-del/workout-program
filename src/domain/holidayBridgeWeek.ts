@@ -4,7 +4,7 @@ import type { CanonicalTemplateDay } from '../types/session';
 /**
  * Holiday Bridge Week, 28 Dec 2026–3 Jan 2027. Only these dates.
  * Mon 28 and Tue 29 replace the letter for that date. Wed 30 Dec–Sun 3 Jan
- * are rest for every letter. 2027 Block 1 is not added here.
+ * are rest for every letter. Block 1 starts Mon 4 Jan 2027.
  * Logged sessions are not rewritten.
  */
 export const HOLIDAY_BRIDGE_WEEK_START = '2026-12-28';

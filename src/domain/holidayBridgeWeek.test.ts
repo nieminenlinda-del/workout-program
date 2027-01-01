@@ -87,7 +87,7 @@ describe('28 Dec 2026–3 Jan 2027 Holiday Bridge Week', () => {
     expect(monday.lifts[0]?.sets.filter((set) => !set.warmup).every((set) => set.weight_kg === 55)).toBe(true);
   });
 
-  it('makes Wed 30 Dec through Sun 3 Jan rest without adding 2027 Block 1', () => {
+  it('makes Wed 30 Dec through Sun 3 Jan rest before Block 1 starts', () => {
     for (const date of ['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03']) {
       expect(calendarTemplateDay(date)).toBe('rest');
       expect(defaultTemplateDayForDate(date)).toBeNull();
@@ -103,7 +103,7 @@ describe('28 Dec 2026–3 Jan 2027 Holiday Bridge Week', () => {
     expect(defaultTemplateDayForDate('2026-12-29')).toBe('B');
     expect(dayTemplateForDate('A', '2026-12-21').focus).toBe('Recovery week');
     expect(dayTemplateForDate('D', '2026-12-18').focus).toBe('1RM test');
-    expect(dayTemplateForDate('A', '2027-01-04').focus).not.toBe('Holiday Bridge Week');
+    expect(dayTemplateForDate('A', '2027-01-04').focus).toBe('Block 1 · Build');
     expect(calendarTemplateDay('2027-01-04')).toBe('A');
     expect(sessionCompletion([], '2026-12-28')).toMatchObject({
       total: 2,
@@ -145,6 +145,7 @@ describe('28 Dec 2026–3 Jan 2027 Holiday Bridge Week', () => {
     expect(bridge?.lines.join(' ')).toMatch(/65 × 2 × 5/);
     expect(bridge?.lines.join(' ')).toMatch(/Wed 30 Dec–Sun 3 Jan/);
     expect(bridge?.note).toMatch(/RPE 6/);
+    expect(bridge?.note).toMatch(/Block 1 starts/);
     expect(weeks.map((week) => week.id)).toContain('RW');
     expect(weeks.find((week) => week.id === 'RW')?.badge).toBe('Recovery');
     expect(weeks.at(-1)?.id).toBe('Next');
@@ -182,7 +183,7 @@ describe('28 Dec 2026–3 Jan 2027 Holiday Bridge Week', () => {
     expect(TESTED_1RM).toEqual({ squat_kg: 85, bench_kg: 57.5, deadlift_kg: 100 });
     expect(HOLIDAY_BRIDGE_EASY).toMatch(/RPE 6/);
     expect(HOLIDAY_BRIDGE_REST).toMatch(/Holiday rest/);
-    expect(APP_BUILD_LABEL).toBe('Build v19 · 29 Dec');
-    expect(PWA_CACHE_ID).toBe('linda-lift-v19');
+    expect(APP_BUILD_LABEL).toBe('Build v20 · 1 Jan');
+    expect(PWA_CACHE_ID).toBe('linda-lift-v20');
   });
 });

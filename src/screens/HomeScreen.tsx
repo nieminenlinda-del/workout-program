@@ -8,6 +8,7 @@ import { blockWeekContext, dayTemplateForDate, isC1ReturnWeek, isC2Week, isDeloa
 import { isTaperWeek } from '../domain/taperWeek';
 import { isPostTestRecoveryWeek } from '../domain/postTestRecoveryWeek';
 import { isHolidayBridgeWeek } from '../domain/holidayBridgeWeek';
+import { block2027WeekIndex, isBlock2027, isPostOpRecovery, isPreopTaper } from '../domain/block2027';
 import { C1_PICKER_NAMES } from '../domain/c1ReturnWeek';
 import { C2_PICKER_NAMES } from '../domain/c2Week';
 import { RECOVERY_PICKER_NAMES } from '../domain/recoveryWeek';
@@ -117,6 +118,9 @@ export function HomeScreen({
             {isTaperWeek(date) ? ' · taper' : ''}
             {isPostTestRecoveryWeek(date) ? ' · recovery' : ''}
             {isHolidayBridgeWeek(date) ? ' · bridge' : ''}
+            {isBlock2027(date) ? ` · Block 1 week ${block2027WeekIndex(date)}` : ''}
+            {isPreopTaper(date) ? ' · pre-op taper' : ''}
+            {isPostOpRecovery(date) ? ' · recovery' : ''}
           </p>
         )}
       </header>
@@ -172,9 +176,13 @@ export function HomeScreen({
           <p className="muted">
             {planned.focus === 'Taper week' ||
             planned.focus === 'Recovery week' ||
-            planned.focus === 'Holiday Bridge Week'
+            planned.focus === 'Holiday Bridge Week' ||
+            planned.focus === 'Block 1 · Build' ||
+            planned.focus === 'Pre-op taper'
               ? 'Rest day. Nothing to log.'
-              : 'Nothing to log. Walk only.'}
+              : planned.focus === 'Walking only'
+                ? 'Walking only. No lifting.'
+                : 'Nothing to log. Walk only.'}
           </p>
         )}
         {recoveryCard}
